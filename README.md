@@ -24,10 +24,13 @@
 
 ### Web UI capabilities
 
+- **Viewport-fit player**: the stage sizes itself to the screen so the canvas and its timeline controls stay visible together without scrolling. A full-screen button switches to a YouTube-style theater view.
+- **Critical controls on the video**: play/pause, step back or forward by 1 s, 0.5 s, or 0.25 s, a scrub slider, speed, and jumps to the start, nudge moment, or end sit on the player. Arrow keys step by the chosen amount, Space plays/pauses, Home/End jump, and F toggles full screen.
+- **Settings sidebar over the canvas**: the gear icon opens an overlay panel for room size presets, custom width/height and people count, chosen person, turn timing and size, seed, observation length, nearness distance, and batch size. Running from the sidebar applies the settings and closes it to show the result.
 - **Canvas and room size**: five presets from Small to Humongous, plus custom width/height and people count. The stage keeps the room's aspect ratio and adapts to phone, tablet, and desktop widths.
 - **Automatic cluster detection**: clusters (alone, couple, group) are re-detected from proximity at every frame. The stage draws cluster hulls and labels; the Simulation tab lists who stands together at the current frame; the Analysis tab gives final rosters.
 - **Plain-language analysis**: a headline, a short narrative, names of who ended up together or alone, six story beats, and a caveat. Technical figures are folded away for readers who want them.
-- **Playback and comparison**: overlay or side-by-side, play/pause, scrubbing, speed, step, and jumps to the start, nudge moment, and end.
+- **Playback and comparison**: overlay or side-by-side viewing, crisp canvas scaling, always-visible player controls, and cluster labels that stay readable as the stage resizes or enters full screen.
 - **Import and export anytime**: export the current results from the top bar at any point, import schema v2/v3 archives, or download a compact summary-only archive for an LLM.
 - **API**: `POST /api/simulate`, `GET /api/simulate`, `GET /api/meta`, `GET /api/health`, `GET /openapi.json`.
 

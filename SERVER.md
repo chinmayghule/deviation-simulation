@@ -74,22 +74,25 @@ Tests cover automatic cluster detection, the default archive contract, determini
 
 ## Web interface tour
 
-- **Stage** (always at the top): overlay or side-by-side comparison, automatic cluster hulls refreshed at every frame, play/pause, timeline scrub, speed control, step buttons, and jumps to the start, nudge moment, and end. Clusters are detected automatically from the current frame; nothing is pre-baked.
+- **Stage** (always at the top): a viewport-fit player with overlay or side-by-side comparison and automatic cluster hulls refreshed at every frame. Critical controls sit over the canvas: play/pause, step back/forward by 1 s, 0.5 s, or 0.25 s (pick the step size beside the buttons), a scrub slider, speed, and jumps to the start, nudge moment, and end. Clusters are detected automatically from the current frame; nothing is pre-baked. The player fits the stage and controls inside the viewport on desktop, tablet, and phone heights, so you do not need to scroll to reach the timeline.
+- **Full screen**: the expand button at the top right of the stage switches to a YouTube-style theater view. It uses the browser Fullscreen API where available and falls back to an in-page full-viewport overlay; press Esc or the button again to exit. The overlay controls and settings sidebar work in both modes.
+- **Stage settings sidebar**: the gear icon opens a dark sidebar that overlays the canvas. It holds all non-critical run settings: room size presets and custom width/height, people count, chosen person, turn timing and size, seed, observation length, nearness distance, and batch size. Close it with the X, the backdrop, the gear, or Esc; running from the sidebar applies the settings and closes the panel so the result is visible. The gear stays inside the player in full screen.
+- **Keyboard shortcuts** (when focus is not in a form field or button): Space plays/pauses, Left/Right step by the selected step size, Home/End jump to the start/end, F toggles full screen, and Esc closes the settings sidebar before exiting fallback full screen.
 - **Overview**: the question, current run facts, and the result in three plain-language notes.
 - **Simulation**: live before/after cluster lists for the frame you are viewing, plus the current frame gap.
 - **Analysis**: the plain-language story (headline, summary, chosen person, who ended up with whom, a six-beat narrative, batch story when applicable, caveat) with names rather than raw tables. Detailed numbers live behind a collapsed "Numbers and method details" fold-out.
 - **People**: per-person before/after clusters, whether their cluster changed, final shift in body-widths, and first measurable difference. Sortable and filterable, with a stacked layout on narrow screens.
-- **Setup & API**: five size presets plus custom width/height and people count, chosen person, timing, turn size presets, seed, observation length, nearness distance, batch size, and copy-ready API examples.
+- **API & Docs**: a shortcut to open the stage settings sidebar, plus the open "For scripts and LLMs" panel with copy-ready curl examples and a summary-only download. The form fields live in the stage sidebar rather than in this tab.
 
 ### Changing canvas size
 
-Use a preset (Small 560×360, Medium 720×440, Large 960×600, Very large 1200×760, Humongous 1500×900) or type any custom width/height. Limits: width 480–2000, height 320–1400, people 6–200 and no more than `floor(width × height / 6500)` (clamped to 6–200). The stage keeps the selected world's aspect ratio and scales the drawing and labels for the available width.
+Open the settings sidebar with the gear icon on the stage. Use a preset (Small 560×360, Medium 720×440, Large 960×600, Very large 1200×760, Humongous 1500×900) or type any custom width/height. Limits: width 480–2000, height 320–1400, people 6–200 and no more than `floor(width × height / 6500)` (clamped to 6–200). The stage keeps the selected world's aspect ratio and scales the drawing and labels for the available space; letterboxing fills the rest of the player.
 
 ### Import and export
 
 - **Export** (top bar, always available) downloads the current result as a schema v3 JSON archive. It works with freshly run results and with imported archives, not just during setup.
 - **Import** (top bar) reads schema v2 and v3 archives. A summary-only archive (`recordFrames: false`) is accepted for the Analysis/Overview rosters, while the stage and per-person table explain that timeline frames are absent.
-- **Download summary-only JSON** (Setup & API, expanded "For scripts and LLMs") runs the current form settings with `recordFrames: false` and downloads a compact archive suitable for handing to a language model.
+- **Download summary-only JSON** (API & Docs tab, "For scripts and LLMs") runs the current form settings with `recordFrames: false` and downloads a compact archive suitable for handing to a language model.
 
 Archives include:
 
