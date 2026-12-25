@@ -448,6 +448,65 @@
     .code-block { margin-top: 12px; background: #0F172A; color: #E2E8F0; border-radius: var(--radius-sm); padding: 12px 14px; overflow: auto; font-family: var(--font-mono); font-size: .78rem; line-height: 1.55; max-height: 260px; }
     .api-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
+    /* Stage settings sidebar */
+    .panel-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .stage-sidebar-backdrop { position: absolute; inset: 0; z-index: 10; background: rgba(2, 6, 18, .55); }
+    .stage-sidebar {
+      position: absolute; top: 0; right: 0; bottom: 0; z-index: 12; width: min(430px, 100%);
+      display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
+      background: rgba(8, 20, 46, .985); color: #E2E8F0; border-left: 1px solid rgba(148, 163, 184, .28);
+      box-shadow: -18px 0 40px rgba(0, 0, 0, .38);
+      --surface: rgba(255, 255, 255, .055); --ink: #F8FAFC; --fg: #F1F5F9; --muted: rgba(255, 255, 255, .08);
+      --muted-fg: #B6C4DA; --border: rgba(148, 163, 184, .22); --border-strong: rgba(148, 163, 184, .4);
+      --primary: #93C5FD; --primary-strong: #BFDBFE; --accent-strong: #FBBF24; --accent-soft: rgba(251, 191, 36, .16);
+    }
+    .stage-sidebar[hidden], .stage-sidebar-backdrop[hidden] { display: none; }
+    .sidebar-header {
+      position: sticky; top: 0; z-index: 2; flex: none; display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 12px; padding: 16px 18px 12px; background: rgba(8, 20, 46, .985); border-bottom: 1px solid rgba(148, 163, 184, .2);
+    }
+    .sidebar-header h2 { font-size: 1.15rem; line-height: 1.2; color: #F8FAFC; }
+    .sidebar-header p { margin-top: 4px; font-size: .78rem; line-height: 1.4; color: #AFC0DA; }
+    .sidebar-close {
+      display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; padding: 0;
+      border-radius: 8px; border: 1px solid rgba(148, 163, 184, .35); background: rgba(255, 255, 255, .06); color: #F8FAFC;
+    }
+    .sidebar-close:hover { background: rgba(255, 255, 255, .15); }
+    .sidebar-close svg { width: 19px; height: 19px; }
+    .sidebar-error {
+      flex: none; margin: 12px 16px 0; padding: 10px 12px; border-radius: 8px; background: rgba(127, 29, 29, .55);
+      border: 1px solid rgba(248, 113, 113, .5); color: #FEE2E2; font-size: .82rem; line-height: 1.4;
+    }
+    .stage-sidebar .setup-form { margin-top: 0; gap: 14px; padding: 14px 16px 20px; }
+    .stage-sidebar .form-section { padding: 14px; }
+    .stage-sidebar .form-section > h3 { color: #F8FAFC; }
+    .stage-sidebar .form-section > .section-note { font-size: .8rem; color: #AFC0DA; margin-bottom: 12px; }
+    .stage-sidebar .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .stage-sidebar .preset-btn { min-height: 76px; padding: 10px; background: rgba(255, 255, 255, .05); border-color: rgba(148, 163, 184, .28); color: #E2E8F0; }
+    .stage-sidebar .preset-btn:hover { background: rgba(147, 197, 253, .12); border-color: #93C5FD; }
+    .stage-sidebar .preset-btn[aria-pressed="true"] { background: rgba(147, 197, 253, .18); border-color: #93C5FD; box-shadow: inset 0 0 0 1px #93C5FD; }
+    .stage-sidebar .preset-dim { color: #AFC0DA; }
+    .stage-sidebar .field-grid, .stage-sidebar .field-grid.three { grid-template-columns: 1fr; gap: 12px; }
+    .stage-sidebar .field-label { color: #E2E8F0; }
+    .stage-sidebar .field input, .stage-sidebar .field select { background: #07132B; color: #F8FAFC; border-color: rgba(148, 163, 184, .4); }
+    .stage-sidebar .field-hint { color: #AFC0DA; }
+    .stage-sidebar .field input:focus-visible, .stage-sidebar .field select:focus-visible { outline-color: #FBBF24; border-color: #FBBF24; }
+    .stage-sidebar .chip { background: rgba(255, 255, 255, .06); border-color: rgba(148, 163, 184, .32); color: #E2E8F0; }
+    .stage-sidebar .chip:hover { background: rgba(147, 197, 253, .16); border-color: #93C5FD; color: #E0F2FE; }
+    .stage-sidebar .form-actions { gap: 10px; padding-bottom: 2px; }
+    .stage-sidebar .btn-primary { background: #FBBF24; color: #172554; box-shadow: none; }
+    .stage-sidebar .btn-primary:hover:not(:disabled) { background: #FDE68A; }
+    .stage-sidebar .btn-secondary { background: rgba(255, 255, 255, .07); color: #E2E8F0; border-color: rgba(148, 163, 184, .38); }
+    .stage-sidebar .btn-secondary:hover:not(:disabled) { background: rgba(255, 255, 255, .14); border-color: #93C5FD; }
+    .stage-sidebar .form-note { color: #AFC0DA; }
+    .stage-sidebar :focus-visible { outline-color: #FBBF24; }
+    .stage-sidebar .field input[aria-invalid="true"] { border-color: #F87171; box-shadow: 0 0 0 1px #F87171; }
+    @media (max-width: 600px) {
+      .stage-sidebar .setup-form { padding: 12px 12px 18px; }
+      .stage-sidebar .form-section { padding: 12px; }
+      .stage-sidebar .sidebar-header { padding: 14px; }
+    }
+
     /* Footer */
     .site-footer { border-top: 1px solid var(--border); padding: 22px 0 32px; color: var(--muted-fg); font-size: .84rem; }
     .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
@@ -576,7 +635,10 @@
                   <button type="button" id="viewOverlay" data-view="overlay" aria-pressed="true">Overlay</button>
                   <button type="button" id="viewSplit" data-view="split" aria-pressed="false">Side by side</button>
                 </div>
-                <label class="toggle cluster-toggle" for="showClusters"><input type="checkbox" id="showClusters" checked aria-label="Highlight clusters"><span class="cluster-label">Highlight clusters</span></label>
+                <label class="toggle cluster-toggle" for="showClusters"><input type="checkbox" id="showClusters" checked aria-label="Highlight clusters" title="Highlight clusters"><span class="cluster-label">Highlight clusters</span></label>
+                <button class="stage-icon-btn" type="button" id="settingsButton" aria-label="Open stage settings" title="Stage settings" aria-expanded="false" aria-controls="stageSidebar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                </button>
                 <button class="stage-icon-btn" type="button" id="fullscreenButton" aria-label="Enter full screen" title="Full screen (F)" aria-pressed="false">
                   <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/></svg>
                   <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M3 8h5V3M21 8h-5V3M16 21v-5h5M8 21v-5H3"/></svg>
@@ -635,6 +697,113 @@
               </div>
             </div>
           </div>
+
+          <div class="stage-sidebar-backdrop" id="stageSidebarBackdrop" aria-hidden="true" hidden></div>
+          <aside class="stage-sidebar" id="stageSidebar" aria-labelledby="stageSidebarTitle" hidden>
+            <div class="sidebar-header">
+              <div>
+                <h2 id="stageSidebarTitle">Stage settings</h2>
+                <p>Room size, crowd, tiny turn, seed, and timing.</p>
+              </div>
+              <button class="sidebar-close" type="button" id="closeSettingsButton" aria-label="Close stage settings" title="Close (Esc)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+            <p class="sidebar-error" id="sidebarError" role="alert" hidden></p>
+          <form class="setup-form" id="setupForm" novalidate>
+            <section class="form-section" aria-labelledby="room-size-title">
+              <h3 id="room-size-title">Room size</h3>
+              <p class="section-note">Start with a preset from Small to Humongous, or enter any custom width and height within the limits. Bigger rooms hold more people and make longer files.</p>
+              <div class="preset-grid" id="presetGrid" role="group" aria-label="World size presets"></div>
+              <div class="field-grid three">
+                <div class="field">
+                  <label class="field-label" for="worldWidth">Width (simulation pixels)</label>
+                  <input type="number" id="worldWidth" name="worldWidth" min="480" max="2000" step="10" required inputmode="numeric" aria-describedby="worldWidthHint">
+                  <span class="field-hint" id="worldWidthHint">From 480 to 2000.</span>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="worldHeight">Height (simulation pixels)</label>
+                  <input type="number" id="worldHeight" name="worldHeight" min="320" max="1400" step="10" required inputmode="numeric" aria-describedby="worldHeightHint">
+                  <span class="field-hint" id="worldHeightHint">From 320 to 1400.</span>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="agentCount">People</label>
+                  <input type="number" id="agentCount" name="agentCount" min="6" max="200" step="1" required inputmode="numeric" aria-describedby="agentCountHint">
+                  <span class="field-hint" id="agentCountHint">At least 6 people.</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="change-title">
+              <h3 id="change-title">The person and the tiny turn</h3>
+              <p class="section-note">Exactly one person changes course once. Their speed stays the same. Everything else in the changed room follows the same rules as the untouched room.</p>
+              <div class="field-grid">
+                <div class="field">
+                  <label class="field-label" for="personIndex">Who makes the turn?</label>
+                  <select id="personIndex" name="personIndex" aria-describedby="personIndexHint"></select>
+                  <span class="field-hint" id="personIndexHint">Person 01 is the first person in the starting room.</span>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="interventionTime">When does the turn happen? (seconds)</label>
+                  <input type="number" id="interventionTime" name="interventionTime" min="0" max="179.5" step="0.5" required inputmode="decimal" aria-describedby="interventionTimeHint">
+                  <span class="field-hint" id="interventionTimeHint">Must be less than the total observation time.</span>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="angleDegrees">Size of the turn (degrees)</label>
+                  <input type="number" id="angleDegrees" name="angleDegrees" min="-180" max="180" step="any" required inputmode="decimal" aria-describedby="angleHint">
+                  <span class="field-hint" id="angleHint">Small numbers mean a nearly invisible turn. Use a preset or type any value.</span>
+                  <div class="chip-row" role="group" aria-label="Turn size presets">
+                    <button class="chip" type="button" data-angle="1">1°</button>
+                    <button class="chip" type="button" data-angle="0.1">0.1°</button>
+                    <button class="chip" type="button" data-angle="0.01">0.01°</button>
+                    <button class="chip" type="button" data-angle="0.001">0.001°</button>
+                    <button class="chip" type="button" data-angle="0.0001">0.0001°</button>
+                    <button class="chip" type="button" data-angle="0.00001">0.00001°</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="seed">Starting seed</label>
+                  <div class="field-row">
+                    <input type="number" id="seed" name="seed" min="1" max="2147483647" step="1" required inputmode="numeric" aria-describedby="seedHint">
+                    <button class="btn btn-secondary" type="button" id="newSeedButton">New seed</button>
+                  </div>
+                  <span class="field-hint" id="seedHint">The same seed rebuilds the same starting room.</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="observation-title">
+              <h3 id="observation-title">Observation and nearness</h3>
+              <p class="section-note">These values control how long the two rooms are watched, how close counts as connected, and how many starting rooms are tested in one batch.</p>
+              <div class="field-grid three">
+                <div class="field">
+                  <label class="field-label" for="duration">Observation time (seconds)</label>
+                  <input type="number" id="duration" name="duration" min="10" max="180" step="1" required inputmode="decimal" aria-describedby="durationHint">
+                  <span class="field-hint" id="durationHint">From 10 to 180 simulated seconds.</span>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="proximityRadius">Nearness distance (pixels)</label>
+                  <input type="number" id="proximityRadius" name="proximityRadius" min="18" max="180" step="1" required inputmode="decimal" aria-describedby="proximityHint">
+                  <span class="field-hint" id="proximityHint">Two people are linked when this close. The default is 56, about two and a half body-widths.</span>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="batchCount">Starting rooms in batch</label>
+                  <input type="number" id="batchCount" name="batchCount" min="1" max="20" step="1" required inputmode="numeric" aria-describedby="batchHint">
+                  <span class="field-hint" id="batchHint">From 1 to 20. The first seed gets the full timeline; the others contribute summaries to the batch story.</span>
+                </div>
+              </div>
+            </section>
+
+            <div class="form-actions">
+              <button class="btn btn-primary js-run" type="submit" id="formRunButton">
+                <span class="btn-spinner" aria-hidden="true"></span>
+                Run experiment
+              </button>
+              <button class="btn btn-secondary" type="button" id="resetButton">Reset to defaults</button>
+              <span class="form-note">Runs on the local Go server. Typical runs finish in well under a second.</span>
+            </div>
+          </form>
+          </aside>
         </section>
       </div>
     </section>
@@ -645,7 +814,7 @@
         <button type="button" role="tab" id="tab-simulation" aria-controls="panel-simulation" aria-selected="false" tabindex="-1" data-tab="simulation">Simulation</button>
         <button type="button" role="tab" id="tab-analysis" aria-controls="panel-analysis" aria-selected="false" tabindex="-1" data-tab="analysis">Analysis</button>
         <button type="button" role="tab" id="tab-people" aria-controls="panel-people" aria-selected="false" tabindex="-1" data-tab="people">People</button>
-        <button type="button" role="tab" id="tab-setup" aria-controls="panel-setup" aria-selected="false" tabindex="-1" data-tab="setup">Setup &amp; API</button>
+        <button type="button" role="tab" id="tab-setup" aria-controls="panel-setup" aria-selected="false" tabindex="-1" data-tab="setup">API &amp; Docs</button>
       </div>
 
       <section class="panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
@@ -795,103 +964,12 @@
       </section>
 
       <section class="panel" id="panel-setup" role="tabpanel" aria-labelledby="tab-setup" tabindex="0" hidden>
-        <h2 class="section-title">Design your own room</h2>
-        <p class="section-intro">Change the room size, the crowd, the person, the tiny turn, or the starting seed. Pick a size preset or type your own canvas dimensions. Results are reproducible from the settings and seed.</p>
-        <form class="setup-form" id="setupForm" novalidate>
-          <section class="form-section" aria-labelledby="room-size-title">
-            <h3 id="room-size-title">Room size</h3>
-            <p class="section-note">Start with a preset from Small to Humongous, or enter any custom width and height within the limits. Bigger rooms hold more people and make longer files.</p>
-            <div class="preset-grid" id="presetGrid" role="group" aria-label="World size presets"></div>
-            <div class="field-grid three">
-              <div class="field">
-                <label class="field-label" for="worldWidth">Width (simulation pixels)</label>
-                <input type="number" id="worldWidth" name="worldWidth" min="480" max="2000" step="10" required inputmode="numeric" aria-describedby="worldWidthHint">
-                <span class="field-hint" id="worldWidthHint">From 480 to 2000.</span>
-              </div>
-              <div class="field">
-                <label class="field-label" for="worldHeight">Height (simulation pixels)</label>
-                <input type="number" id="worldHeight" name="worldHeight" min="320" max="1400" step="10" required inputmode="numeric" aria-describedby="worldHeightHint">
-                <span class="field-hint" id="worldHeightHint">From 320 to 1400.</span>
-              </div>
-              <div class="field">
-                <label class="field-label" for="agentCount">People</label>
-                <input type="number" id="agentCount" name="agentCount" min="6" max="200" step="1" required inputmode="numeric" aria-describedby="agentCountHint">
-                <span class="field-hint" id="agentCountHint">At least 6 people.</span>
-              </div>
-            </div>
-          </section>
-
-          <section class="form-section" aria-labelledby="change-title">
-            <h3 id="change-title">The person and the tiny turn</h3>
-            <p class="section-note">Exactly one person changes course once. Their speed stays the same. Everything else in the changed room follows the same rules as the untouched room.</p>
-            <div class="field-grid">
-              <div class="field">
-                <label class="field-label" for="personIndex">Who makes the turn?</label>
-                <select id="personIndex" name="personIndex" aria-describedby="personIndexHint"></select>
-                <span class="field-hint" id="personIndexHint">Person 01 is the first person in the starting room.</span>
-              </div>
-              <div class="field">
-                <label class="field-label" for="interventionTime">When does the turn happen? (seconds)</label>
-                <input type="number" id="interventionTime" name="interventionTime" min="0" max="179.5" step="0.5" required inputmode="decimal" aria-describedby="interventionTimeHint">
-                <span class="field-hint" id="interventionTimeHint">Must be less than the total observation time.</span>
-              </div>
-              <div class="field">
-                <label class="field-label" for="angleDegrees">Size of the turn (degrees)</label>
-                <input type="number" id="angleDegrees" name="angleDegrees" min="-180" max="180" step="any" required inputmode="decimal" aria-describedby="angleHint">
-                <span class="field-hint" id="angleHint">Small numbers mean a nearly invisible turn. Use a preset or type any value.</span>
-                <div class="chip-row" role="group" aria-label="Turn size presets">
-                  <button class="chip" type="button" data-angle="1">1°</button>
-                  <button class="chip" type="button" data-angle="0.1">0.1°</button>
-                  <button class="chip" type="button" data-angle="0.01">0.01°</button>
-                  <button class="chip" type="button" data-angle="0.001">0.001°</button>
-                  <button class="chip" type="button" data-angle="0.0001">0.0001°</button>
-                  <button class="chip" type="button" data-angle="0.00001">0.00001°</button>
-                </div>
-              </div>
-              <div class="field">
-                <label class="field-label" for="seed">Starting seed</label>
-                <div class="field-row">
-                  <input type="number" id="seed" name="seed" min="1" max="2147483647" step="1" required inputmode="numeric" aria-describedby="seedHint">
-                  <button class="btn btn-secondary" type="button" id="newSeedButton">New seed</button>
-                </div>
-                <span class="field-hint" id="seedHint">The same seed rebuilds the same starting room.</span>
-              </div>
-            </div>
-          </section>
-
-          <section class="form-section" aria-labelledby="observation-title">
-            <h3 id="observation-title">Observation and nearness</h3>
-            <p class="section-note">These values control how long the two rooms are watched, how close counts as connected, and how many starting rooms are tested in one batch.</p>
-            <div class="field-grid three">
-              <div class="field">
-                <label class="field-label" for="duration">Observation time (seconds)</label>
-                <input type="number" id="duration" name="duration" min="10" max="180" step="1" required inputmode="decimal" aria-describedby="durationHint">
-                <span class="field-hint" id="durationHint">From 10 to 180 simulated seconds.</span>
-              </div>
-              <div class="field">
-                <label class="field-label" for="proximityRadius">Nearness distance (pixels)</label>
-                <input type="number" id="proximityRadius" name="proximityRadius" min="18" max="180" step="1" required inputmode="decimal" aria-describedby="proximityHint">
-                <span class="field-hint" id="proximityHint">Two people are linked when this close. The default is 56, about two and a half body-widths.</span>
-              </div>
-              <div class="field">
-                <label class="field-label" for="batchCount">Starting rooms in batch</label>
-                <input type="number" id="batchCount" name="batchCount" min="1" max="20" step="1" required inputmode="numeric" aria-describedby="batchHint">
-                <span class="field-hint" id="batchHint">From 1 to 20. The first seed gets the full timeline; the others contribute summaries to the batch story.</span>
-              </div>
-            </div>
-          </section>
-
-          <div class="form-actions">
-            <button class="btn btn-primary js-run" type="submit" id="formRunButton">
-              <span class="btn-spinner" aria-hidden="true"></span>
-              Run experiment
-            </button>
-            <button class="btn btn-secondary" type="button" id="resetButton">Reset to defaults</button>
-            <span class="form-note">Runs on the local Go server. Typical runs finish in well under a second.</span>
-          </div>
-        </form>
-
-        <details class="api-details">
+        <h2 class="section-title">API &amp; docs</h2>
+        <p class="section-intro">Room setup now lives in the stage sidebar. Open it with the gear icon on the stage, or the button below, to change canvas size, crowd, turn, seed, and timing while the player stays in view.</p>
+        <div class="panel-actions">
+          <button class="btn btn-primary" type="button" id="openSettingsFromApi">Open stage settings</button>
+        </div>
+        <details class="api-details" open>
           <summary>For scripts and LLMs</summary>
           <div class="api-body">
             <p>The same experiment is available as a JSON API. <code>POST /api/simulate</code> accepts a flat JSON request and returns a self-describing schema v3 archive with full settings, starting state, frame-by-frame positions, automatic clusters, plain-language analysis, an <code>llmGuide</code>, and a <code>dataDictionary</code>. Use <code>recordFrames: false</code> for a compact summary-only response when a whole timeline is not needed.</p>
@@ -943,7 +1021,8 @@
     framesAvailable: false, frameCount: 0, frameIndex: 0, currentStructures: { baseline: null, altered: null },
     viewMode: 'overlay', showClusters: true, playbackSpeed: 1, stepSeconds: 1, isPlaying: false,
     playbackTimer: null, playbackAnchorFrame: 0, playbackAnchorTime: 0,
-    isRunning: false, peopleRows: [], resizeRaf: 0, activeTab: 'overview'
+    isRunning: false, peopleRows: [], resizeRaf: 0, activeTab: 'overview',
+    sidebarOpen: false, sidebarReturnFocus: null
   };
 
   const $ = (id) => document.getElementById(id);
@@ -1913,15 +1992,20 @@
   function showError(message, field) {
     $('errorText').textContent = message;
     $('errorBanner').hidden = false;
+    const inline = $('sidebarError');
+    if (inline) { inline.textContent = message; inline.hidden = false; }
     document.querySelectorAll('[aria-invalid="true"]').forEach((el) => el.removeAttribute('aria-invalid'));
     if (field && FIELD_IDS[field]) {
       const el = $(FIELD_IDS[field]);
       if (el) el.setAttribute('aria-invalid', 'true');
+    } else {
+      $('errorBanner').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
-    $('errorBanner').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function hideError() {
     $('errorBanner').hidden = true;
+    const inline = $('sidebarError');
+    if (inline) inline.hidden = true;
     document.querySelectorAll('[aria-invalid="true"]').forEach((el) => el.removeAttribute('aria-invalid'));
   }
   function setStatus(text) { $('statusMessage').textContent = text; }
@@ -1930,8 +2014,11 @@
     if (!field || !FIELD_IDS[field]) return;
     const el = $(FIELD_IDS[field]);
     if (!el) return;
-    if (state.activeTab !== 'setup') switchTab('setup', { focusTab: false });
-    requestAnimationFrame(() => { try { el.focus({ preventScroll: false }); } catch (_) { el.focus(); } });
+    if (!isSidebarOpen()) openSettingsSidebar({ focus: false });
+    requestAnimationFrame(() => {
+      try { el.focus({ preventScroll: false }); } catch (_) { el.focus(); }
+      try { el.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (_) { /* focus already moved */ }
+    });
   }
 
   function friendlyError(error) {
@@ -2032,6 +2119,7 @@
       focusField(problem.field);
       return;
     }
+    if (isSidebarOpen()) closeSettingsSidebar();
     runFromSettings(settings);
   }
 
@@ -2301,6 +2389,46 @@
     if ($('stepSizeSelect')) $('stepSizeSelect').value = String(seconds);
   }
 
+  function isSidebarOpen() {
+    const sidebar = $('stageSidebar');
+    return Boolean(sidebar) && !sidebar.hidden;
+  }
+
+  function openSettingsSidebar({ focus = true, returnFocus = null } = {}) {
+    if (isSidebarOpen()) {
+      if (focus) { try { $('closeSettingsButton').focus({ preventScroll: true }); } catch (_) { /* noop */ } }
+      return;
+    }
+    const active = document.activeElement;
+    state.sidebarReturnFocus = returnFocus || (active instanceof HTMLElement && active !== document.body ? active : $('settingsButton'));
+    $('stageSidebar').hidden = false;
+    $('stageSidebarBackdrop').hidden = false;
+    $('settingsButton').setAttribute('aria-expanded', 'true');
+    state.sidebarOpen = true;
+    setStatus('Stage settings opened.');
+    if (focus) {
+      requestAnimationFrame(() => { try { $('closeSettingsButton').focus({ preventScroll: true }); } catch (_) { /* noop */ } });
+    }
+  }
+
+  function closeSettingsSidebar({ restoreFocus = true } = {}) {
+    if (!isSidebarOpen()) return;
+    $('stageSidebar').hidden = true;
+    $('stageSidebarBackdrop').hidden = true;
+    $('settingsButton').setAttribute('aria-expanded', 'false');
+    state.sidebarOpen = false;
+    if (restoreFocus) {
+      const target = state.sidebarReturnFocus && document.contains(state.sidebarReturnFocus) ? state.sidebarReturnFocus : $('settingsButton');
+      try { target.focus({ preventScroll: true }); } catch (_) { try { target.focus(); } catch (__) { /* noop */ } }
+    }
+    state.sidebarReturnFocus = null;
+    setStatus('Stage settings closed.');
+  }
+
+  function toggleSettingsSidebar() {
+    if (isSidebarOpen()) closeSettingsSidebar(); else openSettingsSidebar();
+  }
+
   function isNativeFullscreen() { return document.fullscreenElement === $('stageShell'); }
   function isFullscreenActive() { return isNativeFullscreen() || $('stageShell').classList.contains('is-faux-fullscreen'); }
 
@@ -2356,6 +2484,7 @@
     $('topRunButton').addEventListener('click', () => {
       const problem = validateClientSettings(readFormSettings());
       if (problem) { showError(problem.message, problem.field); focusField(problem.field); return; }
+      if (isSidebarOpen()) closeSettingsSidebar();
       runFromSettings(readFormSettings());
     });
     $('setupForm').addEventListener('submit', (event) => { event.preventDefault(); runFromForm(); });
@@ -2385,6 +2514,7 @@
       if (['worldWidth', 'worldHeight', 'agentCount', 'duration'].includes(id)) updateFormHints();
       if (['worldWidth', 'worldHeight'].includes(id)) syncPresetState();
       if (event.target.getAttribute('aria-invalid') === 'true') event.target.removeAttribute('aria-invalid');
+      if (!$('setupForm').querySelector('[aria-invalid="true"]')) { const inline = $('sidebarError'); if (inline) inline.hidden = true; }
       updateApiExamples(readFormSettings());
     });
     form.addEventListener('change', () => updateApiExamples(readFormSettings()));
@@ -2439,6 +2569,14 @@
       updateStepControls();
       setStatus(`Step size set to ${state.stepSeconds} ${plural(state.stepSeconds, 'second', 'seconds')}.`);
     });
+    $('settingsButton').addEventListener('click', toggleSettingsSidebar);
+    $('closeSettingsButton').addEventListener('click', () => closeSettingsSidebar());
+    $('stageSidebarBackdrop').addEventListener('click', () => closeSettingsSidebar());
+    $('openSettingsFromApi').addEventListener('click', () => {
+      openSettingsSidebar({ focus: true, returnFocus: $('settingsButton') });
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      $('stageShell').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    });
     $('fullscreenButton').addEventListener('click', toggleFullscreen);
     document.addEventListener('fullscreenchange', () => {
       if (!isNativeFullscreen()) $('stageShell').classList.remove('is-faux-fullscreen');
@@ -2468,6 +2606,11 @@
     window.addEventListener('resize', scheduleRender);
 
     document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isSidebarOpen()) {
+        event.preventDefault();
+        closeSettingsSidebar();
+        return;
+      }
       if (event.key === 'Escape' && $('stageShell').classList.contains('is-faux-fullscreen')) {
         event.preventDefault();
         exitFauxFullscreen();
@@ -2494,6 +2637,7 @@
     updateTransportEnabled(false);
     updateStepControls();
     syncFullscreenUI();
+    closeSettingsSidebar({ restoreFocus: false });
     showStageEmpty('Preparing the first experiment', 'The room is being set up. The first paired run usually takes well under a second.');
     $('stageStatusText').textContent = 'Preparing the room…';
     try {
