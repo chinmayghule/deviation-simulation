@@ -226,6 +226,24 @@
       background: #0B1B3A; color: #F8FAFC; padding: 0 6px; font-size: .78rem;
     }
 
+    .stage-icon-btn {
+      display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; flex: none;
+      border-radius: 8px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(4, 10, 24, .6); color: #F8FAFC;
+    }
+    .stage-icon-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .16); }
+    .stage-icon-btn[aria-expanded="true"] { background: #E2E8F0; color: var(--stage); border-color: #E2E8F0; }
+    .stage-icon-btn svg { width: 19px; height: 19px; flex: none; }
+
+    .stage-shell:fullscreen {
+      width: 100vw; height: 100vh; max-height: none; margin: 0; border: 0; border-radius: 0;
+      background: #050D1F; box-shadow: none;
+    }
+    .stage-shell.is-faux-fullscreen {
+      position: fixed; inset: 0; z-index: 1000; width: 100vw; height: 100dvh; max-height: none;
+      margin: 0; border: 0; border-radius: 0; background: #050D1F; box-shadow: none;
+    }
+    body.stage-faux-lock { overflow: hidden; }
+
     @media (max-width: 900px) {
       .stage-legend { display: none; }
       .stage-caption { top: 54px; }
@@ -246,6 +264,7 @@
       .stage-tools { gap: 6px; }
       .segmented button { padding: 0 9px; font-size: .76rem; min-height: 36px; }
       .cluster-label { display: none; }
+      .stage-icon-btn { width: 36px; height: 36px; }
       .stage-caption { top: 88px; left: 10px; right: 10px; }
       .player-controls { padding: 32px 10px 8px; }
       .player-btn { min-height: 38px; padding: 0 9px; }
@@ -558,6 +577,10 @@
                   <button type="button" id="viewSplit" data-view="split" aria-pressed="false">Side by side</button>
                 </div>
                 <label class="toggle cluster-toggle" for="showClusters"><input type="checkbox" id="showClusters" checked aria-label="Highlight clusters"><span class="cluster-label">Highlight clusters</span></label>
+                <button class="stage-icon-btn" type="button" id="fullscreenButton" aria-label="Enter full screen" title="Full screen (F)" aria-pressed="false">
+                  <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/></svg>
+                  <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M3 8h5V3M21 8h-5V3M16 21v-5h5M8 21v-5H3"/></svg>
+                </button>
               </div>
             </div>
 
@@ -587,8 +610,15 @@
                   <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
                   <span id="playLabel">Play</span>
                 </button>
-                <button class="player-btn" type="button" data-step="-20" data-transport disabled aria-label="Back one second">−1 s</button>
-                <button class="player-btn" type="button" data-step="20" data-transport disabled aria-label="Forward one second">+1 s</button>
+                <button class="player-btn" type="button" id="stepBackButton" data-step-dir="-1" data-transport disabled aria-label="Back 1 second">−1 s</button>
+                <button class="player-btn" type="button" id="stepForwardButton" data-step-dir="1" data-transport disabled aria-label="Forward 1 second">+1 s</button>
+                <label class="player-select step-select" for="stepSizeSelect">Step
+                  <select id="stepSizeSelect" aria-label="Step size in seconds">
+                    <option value="1" selected>1 s</option>
+                    <option value="0.5">0.5 s</option>
+                    <option value="0.25">0.25 s</option>
+                  </select>
+                </label>
                 <button class="player-chip" type="button" data-jump="start" data-transport disabled>Start</button>
                 <button class="player-chip" type="button" data-jump="nudge" data-transport disabled aria-label="Jump to the nudge moment">Nudge</button>
                 <button class="player-chip" type="button" data-jump="end" data-transport disabled>End</button>
@@ -911,7 +941,7 @@
     meta: null, presets: FALLBACK_PRESETS.slice(),
     settings: { ...DEFAULT_SETTINGS }, archive: null, result: null, summary: null, initialPeople: [],
     framesAvailable: false, frameCount: 0, frameIndex: 0, currentStructures: { baseline: null, altered: null },
-    viewMode: 'overlay', showClusters: true, playbackSpeed: 1, isPlaying: false,
+    viewMode: 'overlay', showClusters: true, playbackSpeed: 1, stepSeconds: 1, isPlaying: false,
     playbackTimer: null, playbackAnchorFrame: 0, playbackAnchorTime: 0,
     isRunning: false, peopleRows: [], resizeRaf: 0, activeTab: 'overview'
   };
@@ -2255,9 +2285,68 @@
     }
   }
 
-  function stepFrames(delta) {
+  function stepBySeconds(direction) {
     if (!state.framesAvailable) return;
-    setFrame(state.frameIndex + Number(delta), true);
+    const frames = Math.max(1, Math.round(state.stepSeconds / SAMPLE_INTERVAL));
+    setFrame(state.frameIndex + Number(direction) * frames, true);
+  }
+
+  function updateStepControls() {
+    const seconds = state.stepSeconds;
+    const short = `${seconds} s`;
+    const long = `${seconds} ${plural(seconds, 'second', 'seconds')}`;
+    const back = $('stepBackButton'); const forward = $('stepForwardButton');
+    if (back) { back.textContent = `−${short}`; back.setAttribute('aria-label', `Back ${long}`); }
+    if (forward) { forward.textContent = `+${short}`; forward.setAttribute('aria-label', `Forward ${long}`); }
+    if ($('stepSizeSelect')) $('stepSizeSelect').value = String(seconds);
+  }
+
+  function isNativeFullscreen() { return document.fullscreenElement === $('stageShell'); }
+  function isFullscreenActive() { return isNativeFullscreen() || $('stageShell').classList.contains('is-faux-fullscreen'); }
+
+  function syncFullscreenUI() {
+    const active = isFullscreenActive();
+    const button = $('fullscreenButton');
+    if (!button) return;
+    button.setAttribute('aria-pressed', String(active));
+    button.setAttribute('aria-label', active ? 'Exit full screen' : 'Enter full screen');
+    button.title = active ? 'Exit full screen (F)' : 'Full screen (F)';
+    button.querySelector('.icon-expand').hidden = active;
+    button.querySelector('.icon-collapse').hidden = !active;
+  }
+
+  function enterFauxFullscreen() {
+    const shell = $('stageShell');
+    shell.classList.add('is-faux-fullscreen');
+    document.body.classList.add('stage-faux-lock');
+    syncFullscreenUI();
+    scheduleRender();
+  }
+
+  function exitFauxFullscreen() {
+    const shell = $('stageShell');
+    shell.classList.remove('is-faux-fullscreen');
+    document.body.classList.remove('stage-faux-lock');
+    syncFullscreenUI();
+    scheduleRender();
+  }
+
+  async function toggleFullscreen() {
+    const shell = $('stageShell');
+    if (isNativeFullscreen()) {
+      try { await document.exitFullscreen(); } catch (_) { syncFullscreenUI(); }
+      return;
+    }
+    if (shell.classList.contains('is-faux-fullscreen')) { exitFauxFullscreen(); return; }
+    if (typeof shell.requestFullscreen === 'function') {
+      try {
+        await shell.requestFullscreen();
+        syncFullscreenUI();
+        scheduleRender();
+        return;
+      } catch (_) { /* Fall through to the in-page full-viewport mode. */ }
+    }
+    enterFauxFullscreen();
   }
 
   /* ---------------------------------------------------------------
@@ -2344,7 +2433,18 @@
       setStatus(`Playback speed set to ${state.playbackSpeed}×.`);
     });
     document.querySelectorAll('[data-jump]').forEach((button) => button.addEventListener('click', () => jumpTo(button.dataset.jump)));
-    document.querySelectorAll('[data-step]').forEach((button) => button.addEventListener('click', () => stepFrames(Number(button.dataset.step))));
+    document.querySelectorAll('[data-step-dir]').forEach((button) => button.addEventListener('click', () => stepBySeconds(Number(button.dataset.stepDir))));
+    $('stepSizeSelect').addEventListener('change', (event) => {
+      state.stepSeconds = Number(event.target.value) || 1;
+      updateStepControls();
+      setStatus(`Step size set to ${state.stepSeconds} ${plural(state.stepSeconds, 'second', 'seconds')}.`);
+    });
+    $('fullscreenButton').addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', () => {
+      if (!isNativeFullscreen()) $('stageShell').classList.remove('is-faux-fullscreen');
+      syncFullscreenUI();
+      scheduleRender();
+    });
     document.querySelectorAll('[data-view]').forEach((button) => {
       button.addEventListener('click', () => {
         if (!state.framesAvailable) return;
@@ -2368,12 +2468,22 @@
     window.addEventListener('resize', scheduleRender);
 
     document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && $('stageShell').classList.contains('is-faux-fullscreen')) {
+        event.preventDefault();
+        exitFauxFullscreen();
+        return;
+      }
       if (event.key === ' ' && (event.target === $('playButton'))) return; // native button handles Space
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       const tag = (event.target && event.target.tagName) || '';
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'SUMMARY') return;
-      if (event.key === 'ArrowLeft') { event.preventDefault(); stepFrames(-1); }
-      else if (event.key === 'ArrowRight') { event.preventDefault(); stepFrames(1); }
-      else if (event.key === ' ') { event.preventDefault(); togglePlayback(); }
+      const editing = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'SUMMARY' || event.target?.isContentEditable;
+      if (editing) return;
+      if (event.key === 'ArrowLeft') { event.preventDefault(); stepBySeconds(-1); }
+      else if (event.key === 'ArrowRight') { event.preventDefault(); stepBySeconds(1); }
+      else if (event.key === 'Home') { event.preventDefault(); jumpTo('start'); }
+      else if (event.key === 'End') { event.preventDefault(); jumpTo('end'); }
+      else if (event.key === ' ' && !event.repeat) { event.preventDefault(); togglePlayback(); }
+      else if ((event.key === 'f' || event.key === 'F') && !event.repeat) { event.preventDefault(); toggleFullscreen(); }
     });
   }
 
@@ -2382,6 +2492,8 @@
     setFormSettings(DEFAULT_SETTINGS);
     bindEvents();
     updateTransportEnabled(false);
+    updateStepControls();
+    syncFullscreenUI();
     showStageEmpty('Preparing the first experiment', 'The room is being set up. The first paired run usually takes well under a second.');
     $('stageStatusText').textContent = 'Preparing the room…';
     try {
