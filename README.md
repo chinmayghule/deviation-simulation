@@ -1,13 +1,13 @@
 # One Individual, Two Outcomes
 
-> **New here? Run it first.** The project now includes a Go server, a redesigned browser UI ("Society Observatory"), and a JSON API for scripts and LLMs.
+> **New here? Run it first.** The project includes a Go server, a browser UI ("Society Observatory"), and a JSON API for scripts and LLMs.
 >
 > ```bash
 > ./server.sh start   # builds if needed and prints the URL
 > ./server.sh stop
 > ```
 >
-> Open **http://127.0.0.1:8787/**. Full server, API, archive, and troubleshooting notes are in [SERVER.md](SERVER.md). The original experiment idea and interpretation guide follow below.
+> Open **http://127.0.0.1:8787/**. Server, API, archive, and troubleshooting notes are in [SERVER.md](SERVER.md). The experiment idea and interpretation guide follow below.
 
 ## What is in this project?
 
