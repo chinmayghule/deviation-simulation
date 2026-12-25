@@ -1,0 +1,2334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Society Observatory — One small change, two outcomes</title>
+  <meta name="description" content="Run a small artificial society twice, change one person's course by a hair, and see how the room rearranges itself. Plain-language findings with an API for scripts and LLMs.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%231E40AF'/%3E%3Ccircle cx='14.5' cy='18' r='7' fill='none' stroke='%237DD3FC' stroke-width='2' stroke-dasharray='3 2.4'/%3E%3Ccircle cx='21.5' cy='18' r='4.5' fill='%23FBBF24' stroke='%23FDE68A' stroke-width='1.5'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --primary: #1E40AF;
+      --primary-strong: #17348F;
+      --secondary: #3B82F6;
+      --accent: #D97706;
+      --accent-strong: #B45309;
+      --accent-soft: #FEF3C7;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --fg: #1E3A8A;
+      --ink: #0F172A;
+      --muted: #E9EEF6;
+      --muted-fg: #475569;
+      --border: #DBEAFE;
+      --border-strong: #BFDBFE;
+      --destructive: #DC2626;
+      --destructive-soft: #FEF2F2;
+      --success: #15803D;
+      --stage: #0B1B3A;
+      --stage-raised: #12254A;
+      --stage-fg: #E2E8F0;
+      --stage-muted: #A8B8D0;
+      --focus: #D97706;
+      --font-sans: "Fira Sans", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, .06), 0 1px 3px rgba(15, 23, 42, .08);
+      --shadow-lg: 0 22px 48px -20px rgba(15, 23, 42, .45), 0 8px 18px -10px rgba(15, 23, 42, .25);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.6;
+      text-rendering: optimizeLegibility;
+    }
+    h1, h2, h3, h4, p, figure, dl, dd, ol, ul { margin: 0; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    a { color: var(--primary); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    .sr-only {
+      position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .skip-link {
+      position: fixed; left: 12px; top: -80px; z-index: 100; background: var(--ink);
+      color: #fff; padding: 12px 16px; border-radius: var(--radius-sm); font-weight: 600;
+      text-decoration: none; transition: top .15s ease;
+    }
+    .skip-link:focus { top: 12px; }
+    .shell { width: min(100% - 32px, 1240px); margin-inline: auto; }
+    @media (min-width: 768px) { .shell { width: min(100% - 48px, 1240px); } }
+
+    /* Top bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40; background: rgba(248, 250, 252, .97);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding-block: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; text-decoration: none; color: inherit; }
+    .brand-mark { flex: none; width: 36px; height: 36px; }
+    .brand-text { min-width: 0; }
+    .brand-title { display: block; font-weight: 700; letter-spacing: -.015em; line-height: 1.15; color: var(--ink); white-space: nowrap; }
+    .brand-sub { display: block; font-size: .78rem; color: var(--muted-fg); line-height: 1.3; white-space: nowrap; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; padding: 0 14px; border-radius: var(--radius-sm);
+      border: 1px solid transparent; font-weight: 600; font-size: .92rem;
+      text-decoration: none; white-space: nowrap; transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+    }
+    .btn svg { width: 18px; height: 18px; flex: none; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-strong); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .btn-secondary:hover:not(:disabled) { background: var(--muted); border-color: var(--secondary); }
+    .btn-quiet { background: transparent; color: var(--primary); border-color: transparent; }
+    .btn-quiet:hover:not(:disabled) { background: var(--muted); }
+    .btn[aria-busy="true"] .btn-spinner { display: inline-block; }
+    .btn-spinner { display: none; width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .75s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Hero */
+    .hero { padding: 36px 0 22px; }
+    .hero-copy { max-width: 820px; }
+    .hero-title {
+      font-size: clamp(2.1rem, 4.5vw, 3.7rem); line-height: 1.02; letter-spacing: -.035em;
+      font-weight: 700; color: #0E2A6B; text-wrap: balance;
+    }
+    .hero-title em { font-style: normal; color: var(--accent-strong); }
+    .hero-lede { margin-top: 14px; max-width: 68ch; color: var(--muted-fg); font-size: clamp(1rem, 1.5vw, 1.125rem); }
+
+    .alert {
+      display: flex; align-items: flex-start; gap: 12px; margin-top: 16px; padding: 12px 14px;
+      border-radius: var(--radius-sm); border: 1px solid #FECACA; background: var(--destructive-soft); color: #7F1D1D;
+    }
+    .alert svg { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+    .alert p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .alert button { background: transparent; border: 0; border-radius: 6px; min-height: 36px; min-width: 36px; color: inherit; font-weight: 700; padding: 0 8px; }
+    .alert button:hover { background: rgba(127, 29, 29, .08); }
+
+    /* Stage */
+    .stage-shell {
+      position: relative; margin-top: 20px; background: var(--stage); color: var(--stage-fg);
+      border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg);
+      border: 1px solid #1C3565;
+    }
+    .stage-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 18px; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+    .stage-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; }
+    .stage-status { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: .86rem; color: #F8FAFC; white-space: nowrap; }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #FBBF24; box-shadow: 0 0 0 4px rgba(251, 191, 36, .16); flex: none; }
+    .stage-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: .8rem; color: var(--stage-muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .swatch { display: inline-block; width: 14px; height: 14px; flex: none; }
+    .swatch-before { border: 2px solid #7DD3FC; border-radius: 50%; }
+    .swatch-after { background: #FBBF24; border: 2px solid #FDE68A; border-radius: 50%; }
+    .swatch-ring { border: 2px solid #FBBF24; border-radius: 50%; box-shadow: 0 0 0 2px rgba(251, 191, 36, .2); }
+    .stage-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .segmented { display: inline-flex; border: 1px solid rgba(255, 255, 255, .2); border-radius: var(--radius-sm); padding: 2px; gap: 2px; background: rgba(255, 255, 255, .04); }
+    .segmented button {
+      min-height: 38px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent;
+      color: #CBD5E1; font-size: .82rem; font-weight: 600;
+    }
+    .segmented button[aria-pressed="true"] { background: #E2E8F0; color: var(--stage); }
+    .segmented button:hover:not([aria-pressed="true"]) { background: rgba(255, 255, 255, .1); color: #fff; }
+    .stage-shell :focus-visible { outline-color: #FBBF24; }
+    .toggle { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; font-size: .82rem; color: #CBD5E1; cursor: pointer; user-select: none; white-space: nowrap; }
+    .toggle input { width: 17px; height: 17px; accent-color: #F59E0B; margin: 0; }
+
+    .stage-surface { position: relative; padding: 16px 18px 14px; background: #0A1834; }
+    .canvas-area { max-width: 1080px; margin-inline: auto; }
+    .canvas-wrap { position: relative; width: 100%; aspect-ratio: 720 / 440; border-radius: 10px; overflow: hidden; background: var(--stage); border: 1px solid rgba(148, 163, 184, .22); }
+    .canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 1080px; margin-inline: auto; }
+    .split-panel { min-width: 0; }
+    .split-panel .canvas-wrap { max-width: none; }
+    .split-caption { margin-top: 8px; font-size: .78rem; color: var(--stage-muted); text-align: center; }
+    @media (max-width: 720px) { .split-grid { grid-template-columns: 1fr; } }
+    .stage-empty {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      min-height: 260px; aspect-ratio: 720 / 440; max-height: 68vh; padding: 24px; text-align: center;
+      border: 1px dashed rgba(148, 163, 184, .4); border-radius: 10px; color: var(--stage-muted);
+      background: rgba(255, 255, 255, .02);
+    }
+    .stage-empty strong { color: #F8FAFC; font-size: 1.05rem; }
+    .stage-empty p { max-width: 52ch; font-size: .92rem; }
+    .stage-loading {
+      position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 12px;
+      background: rgba(10, 24, 52, .72); color: #F8FAFC; font-weight: 600;
+    }
+    .spinner-lg { width: 26px; height: 26px; border: 3px solid rgba(255, 255, 255, .35); border-top-color: #FBBF24; border-radius: 50%; animation: spin .8s linear infinite; }
+
+    .stage-caption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; padding: 12px 18px; border-top: 1px solid rgba(255, 255, 255, .1); font-size: .86rem; color: #D7E2F2; }
+    .stage-caption-text { max-width: 82ch; }
+    .auto-badge { display: inline-flex; align-items: center; gap: 6px; color: #FDE68A; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+    .auto-badge svg { width: 15px; height: 15px; }
+
+    .transport { padding: 12px 18px 14px; background: var(--stage-raised); border-top: 1px solid rgba(255, 255, 255, .08); }
+    .transport-main { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+    .btn-play { background: #FBBF24; color: #172554; border-color: #FBBF24; min-width: 96px; }
+    .btn-play:hover:not(:disabled) { background: #FDE68A; }
+    .btn-dark { background: rgba(255, 255, 255, .06); color: #E2E8F0; border-color: rgba(255, 255, 255, .2); min-height: 40px; padding: 0 11px; font-size: .82rem; }
+    .btn-dark:hover:not(:disabled) { background: rgba(255, 255, 255, .14); }
+    .timeline { flex: 1 1 280px; min-width: 190px; }
+    .timeline input[type="range"] { width: 100%; height: 28px; margin: 0; accent-color: #FBBF24; cursor: pointer; }
+    .timeline-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-family: var(--font-mono); font-size: .76rem; color: var(--stage-muted); }
+    .speed-control { display: inline-flex; align-items: center; gap: 7px; font-size: .8rem; color: var(--stage-muted); white-space: nowrap; }
+    .speed-control select {
+      min-height: 40px; border-radius: var(--radius-sm); border: 1px solid rgba(255, 255, 255, .22);
+      background: #0B1B3A; color: #F8FAFC; padding: 0 8px; font-size: .82rem;
+    }
+    .transport-jumps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+    .transport-jumps .spacer { flex: 1 1 auto; }
+
+    /* Tabs and panels */
+    .workspace { padding: 14px 0 64px; }
+    .tabbar { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--border-strong); scrollbar-width: thin; }
+    .tabbar button {
+      min-height: 48px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent; background: transparent;
+      color: var(--muted-fg); font-weight: 600; white-space: nowrap; margin-bottom: -1px;
+    }
+    .tabbar button:hover { color: var(--primary); background: rgba(219, 234, 254, .35); }
+    .tabbar button[aria-selected="true"] { color: var(--primary); border-bottom-color: var(--primary); }
+    .panel { padding-top: 28px; }
+    .section-title { font-size: clamp(1.45rem, 2.4vw, 1.9rem); line-height: 1.15; letter-spacing: -.02em; color: var(--ink); font-weight: 700; }
+    .section-intro { margin-top: 8px; max-width: 68ch; color: var(--muted-fg); }
+    .subsection-title { font-size: 1.2rem; line-height: 1.25; color: var(--ink); font-weight: 700; }
+    .link-button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--primary); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .link-button:hover { color: var(--primary-strong); }
+
+    /* Overview */
+    .editorial-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, .85fr); gap: 28px 44px; align-items: start; }
+    .lead-story p + p { margin-top: 12px; }
+    .lead-story .big-question { font-size: clamp(1.25rem, 2.2vw, 1.65rem); line-height: 1.3; font-weight: 600; color: var(--fg); letter-spacing: -.015em; }
+    .lead-story p { max-width: 68ch; color: var(--muted-fg); }
+    .lead-story .big-question { color: var(--fg); }
+    .run-facts { background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--accent); border-radius: var(--radius-md); padding: 18px 20px; box-shadow: var(--shadow-sm); }
+    .run-facts h3 { font-size: .95rem; color: var(--ink); margin-bottom: 8px; }
+    .fact-list > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--muted); }
+    .fact-list dt { color: var(--muted-fg); font-size: .86rem; }
+    .fact-list dd { font-family: var(--font-mono); font-size: .82rem; color: var(--ink); text-align: right; overflow-wrap: anywhere; }
+    .reading-room { margin-top: 36px; }
+    .three-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 16px; border-top: 1px solid var(--border-strong); }
+    .note { padding: 18px 22px 0; border-left: 3px solid var(--secondary); }
+    .note + .note { margin-left: 0; }
+    .note h3 { font-size: .9rem; color: var(--muted-fg); font-weight: 700; margin-bottom: 6px; }
+    .note p { color: var(--ink); font-size: 1rem; max-width: 42ch; }
+    .note-before { border-left-color: var(--secondary); }
+    .note-after { border-left-color: var(--accent); }
+    .note-steady { border-left-color: #64748B; }
+    .next-links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 26px; }
+
+    /* Simulation panel */
+    .sim-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(270px, .8fr); gap: 24px 32px; margin-top: 20px; align-items: start; }
+    .live-clusters { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px 20px; box-shadow: var(--shadow-sm); }
+    .live-clusters h3 { font-size: 1rem; color: var(--ink); }
+    .live-clusters .live-time { font-family: var(--font-mono); font-size: .78rem; color: var(--muted-fg); margin-top: 2px; }
+    .cluster-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; margin-top: 14px; }
+    .cluster-column h4 { font-size: .82rem; font-weight: 700; color: var(--muted-fg); padding-bottom: 6px; border-bottom: 2px solid var(--border-strong); }
+    .cluster-column.after h4 { border-bottom-color: #F59E0B; }
+    .cluster-list { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 7px; max-height: 330px; overflow: auto; padding-right: 4px; }
+    .cluster-list li { font-size: .86rem; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; }
+    .cluster-kind { display: inline-block; min-width: 74px; font-weight: 700; color: var(--primary); margin-right: 4px; }
+    .cluster-column.after .cluster-kind { color: var(--accent-strong); }
+    .cluster-empty { margin-top: 10px; color: var(--muted-fg); font-size: .88rem; }
+    .watch-notes { background: transparent; border-left: 3px solid var(--accent); padding: 2px 0 2px 18px; }
+    .watch-notes h3 { font-size: 1rem; color: var(--ink); }
+    .watch-notes ul { padding-left: 18px; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; color: var(--muted-fg); font-size: .92rem; }
+    .watch-notes .live-stats { display: grid; gap: 6px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .live-stats div { display: flex; justify-content: space-between; gap: 10px; font-size: .84rem; }
+    .live-stats dt { color: var(--muted-fg); }
+    .live-stats dd { font-family: var(--font-mono); color: var(--ink); text-align: right; }
+
+    /* Analysis */
+    .analysis-lead { max-width: 800px; }
+    .analysis-headline { margin-top: 10px; font-size: clamp(1.45rem, 2.6vw, 2.1rem); line-height: 1.2; letter-spacing: -.02em; color: var(--fg); font-weight: 700; text-wrap: balance; }
+    .analysis-lede { margin-top: 10px; font-size: 1.05rem; color: var(--muted-fg); max-width: 68ch; }
+    .analysis-chosen { margin-top: 24px; padding: 18px 22px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius-sm); }
+    .analysis-chosen h3 { font-size: 1.02rem; color: var(--ink); margin-bottom: 6px; }
+    .analysis-chosen p { color: var(--ink); max-width: 76ch; }
+    .roster-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 28px; margin-top: 26px; }
+    .roster { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px 20px; }
+    .roster h3 { font-size: 1rem; color: var(--ink); margin-bottom: 10px; }
+    .roster.before h3 { border-left: 3px solid var(--secondary); padding-left: 10px; }
+    .roster.after h3 { border-left: 3px solid var(--accent); padding-left: 10px; }
+    .roster-list { display: flex; flex-direction: column; gap: 8px; }
+    .roster-item { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: .9rem; padding-bottom: 7px; border-bottom: 1px solid var(--muted); }
+    .roster-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .roster-item strong { color: var(--primary); white-space: nowrap; }
+    .roster.after .roster-item strong { color: var(--accent-strong); }
+    .roster-item span { color: var(--ink); }
+    .roster-singles { margin-top: 10px; font-size: .88rem; color: var(--muted-fg); }
+    .roster-singles summary { min-height: 36px; display: flex; align-items: center; cursor: pointer; color: var(--primary); font-weight: 600; }
+    .roster-singles p { margin-top: 4px; color: var(--ink); line-height: 1.55; }
+    .story-beats { list-style: none; padding: 0; margin: 30px 0 0; display: flex; flex-direction: column; gap: 0; border-left: 2px solid var(--border-strong); margin-left: 13px; }
+    .story-beats li { position: relative; padding: 0 0 24px 28px; }
+    .story-beats li:last-child { padding-bottom: 0; }
+    .story-beats li::before {
+      content: attr(data-beat); position: absolute; left: -15px; top: 0; width: 28px; height: 28px;
+      display: grid; place-items: center; border-radius: 50%; background: var(--surface); border: 2px solid var(--primary);
+      color: var(--primary); font-family: var(--font-mono); font-size: .75rem; font-weight: 700;
+    }
+    .story-beats h3 { font-size: 1.08rem; color: var(--ink); line-height: 1.3; padding-top: 2px; }
+    .story-beats p { margin-top: 5px; color: var(--muted-fg); max-width: 76ch; }
+    .batch-callout { margin-top: 26px; padding: 16px 20px; border-radius: var(--radius-sm); background: #EFF6FF; border: 1px solid var(--border-strong); }
+    .batch-callout h3 { font-size: 1rem; color: var(--ink); margin-bottom: 4px; }
+    .batch-callout p { color: #1E3A5F; max-width: 76ch; }
+    .caveat { display: flex; gap: 10px; margin-top: 24px; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--muted); color: var(--muted-fg); font-size: .9rem; max-width: 82ch; }
+    .caveat svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--primary); }
+    .technical-details { margin-top: 26px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+    .technical-details summary { min-height: 48px; display: flex; align-items: center; padding: 0 18px; font-weight: 600; color: var(--primary); cursor: pointer; }
+    .technical-details summary:hover { background: var(--muted); border-radius: var(--radius-md); }
+    .details-body { padding: 4px 18px 18px; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; }
+    .detail-grid > div { padding-top: 8px; border-top: 1px solid var(--muted); }
+    .detail-grid dt { font-size: .78rem; color: var(--muted-fg); }
+    .detail-grid dd { font-family: var(--font-mono); font-size: .8rem; color: var(--ink); margin-top: 2px; overflow-wrap: anywhere; }
+    .detail-note { margin-top: 14px; font-size: .84rem; color: var(--muted-fg); }
+
+    /* People */
+    .people-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 20px; margin-top: 18px; }
+    .people-controls .field { min-width: 190px; }
+    .filter-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: .9rem; color: var(--ink); cursor: pointer; }
+    .filter-check input { width: 18px; height: 18px; accent-color: var(--primary); }
+    .table-shell { container-type: inline-size; margin-top: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+    .table-wrap { overflow: auto; max-height: 70vh; }
+    .people-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .people-table caption { text-align: left; font-size: .84rem; color: var(--muted-fg); padding: 12px 16px 0; }
+    .people-table th { position: sticky; top: 0; z-index: 1; background: #EFF6FF; color: var(--ink); text-align: left; font-size: .78rem; letter-spacing: .02em; padding: 10px 14px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
+    .people-table td { padding: 10px 14px; border-bottom: 1px solid var(--muted); vertical-align: middle; color: var(--ink); }
+    .people-table tbody tr:last-child td { border-bottom: 0; }
+    .people-table tbody tr:hover { background: #F8FAFC; }
+    .people-table tbody tr.is-chosen { background: #FFFBEB; }
+    .person-cell { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
+    .person-dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(15, 23, 42, .25); flex: none; }
+    .tag { display: inline-block; font-size: .68rem; font-weight: 700; color: var(--accent-strong); background: var(--accent-soft); border: 1px solid #FCD34D; border-radius: 4px; padding: 1px 5px; margin-left: 4px; white-space: nowrap; }
+    .changed-yes { color: var(--accent-strong); font-weight: 600; }
+    .changed-no { color: var(--muted-fg); }
+    .num { font-family: var(--font-mono); font-size: .82rem; white-space: nowrap; }
+    .table-status { padding: 12px 16px; font-size: .84rem; color: var(--muted-fg); border-top: 1px solid var(--muted); }
+    @container (max-width: 700px) {
+      .people-table, .people-table tbody, .people-table tr, .people-table td { display: block; width: 100%; }
+      .people-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+      .people-table tr { padding: 12px 14px; border-bottom: 1px solid var(--border-strong); }
+      .people-table tbody tr:last-child { border-bottom: 0; }
+      .people-table td { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 5px 0; border: 0; text-align: right; }
+      .people-table td::before { content: attr(data-label); font-weight: 600; color: var(--muted-fg); text-align: left; font-size: .8rem; flex: none; }
+    }
+
+    /* Setup form */
+    .setup-form { margin-top: 20px; display: flex; flex-direction: column; gap: 28px; }
+    .form-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; }
+    .form-section > h3 { font-size: 1.05rem; color: var(--ink); margin-bottom: 4px; }
+    .form-section > .section-note { font-size: .88rem; color: var(--muted-fg); max-width: 68ch; margin-bottom: 14px; }
+    .preset-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .preset-btn { text-align: left; padding: 12px; min-height: 96px; display: flex; flex-direction: column; gap: 3px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); color: var(--ink); }
+    .preset-btn:hover { background: #F8FAFC; border-color: var(--secondary); }
+    .preset-btn[aria-pressed="true"] { border-color: var(--primary); background: #EFF6FF; box-shadow: inset 0 0 0 1px var(--primary); }
+    .preset-size { font-family: var(--font-mono); font-size: .72rem; color: var(--accent-strong); font-weight: 700; }
+    .preset-btn strong { font-size: .95rem; line-height: 1.2; }
+    .preset-dim { font-size: .76rem; color: var(--muted-fg); line-height: 1.35; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 22px; }
+    .field-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field-label { font-size: .88rem; font-weight: 600; color: var(--ink); }
+    .field input, .field select {
+      width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid #94A3B8; border-radius: var(--radius-sm);
+      background: var(--surface); color: var(--ink); font-size: .94rem;
+    }
+    .field input[type="number"] { font-family: var(--font-mono); font-size: .88rem; }
+    .field input:focus-visible, .field select:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--primary); }
+    .field-hint { font-size: .78rem; color: var(--muted-fg); line-height: 1.4; }
+    .field-row { display: flex; gap: 8px; align-items: stretch; }
+    .field-row input { flex: 1; min-width: 0; }
+    .field-row .btn { flex: none; padding-inline: 12px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
+    .chip { min-height: 36px; padding: 0 10px; border: 1px solid var(--border-strong); background: var(--surface); border-radius: 6px; color: var(--muted-fg); font-family: var(--font-mono); font-size: .78rem; }
+    .chip:hover { border-color: var(--secondary); color: var(--primary); background: #EFF6FF; }
+    .form-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .form-actions .form-note { font-size: .84rem; color: var(--muted-fg); margin-left: auto; }
+    .api-details { margin-top: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+    .api-details summary { min-height: 48px; display: flex; align-items: center; padding: 0 18px; font-weight: 600; color: var(--primary); cursor: pointer; }
+    .api-details summary:hover { background: var(--muted); border-radius: var(--radius-md); }
+    .api-body { padding: 0 18px 18px; }
+    .api-body p { color: var(--muted-fg); font-size: .9rem; max-width: 74ch; }
+    .api-body p + p { margin-top: 8px; }
+    .code-block { margin-top: 12px; background: #0F172A; color: #E2E8F0; border-radius: var(--radius-sm); padding: 12px 14px; overflow: auto; font-family: var(--font-mono); font-size: .78rem; line-height: 1.55; max-height: 260px; }
+    .api-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    /* Footer */
+    .site-footer { border-top: 1px solid var(--border); padding: 22px 0 32px; color: var(--muted-fg); font-size: .84rem; }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+    .footer-links a { color: var(--primary); }
+
+    @media (max-width: 980px) {
+      .editorial-grid, .sim-layout { grid-template-columns: 1fr; }
+      .preset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .field-grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .three-notes, .roster-grid { grid-template-columns: 1fr; }
+      .three-notes { border-top: 0; gap: 14px; }
+      .note { padding: 2px 0 2px 16px; }
+      .roster-grid { gap: 14px; }
+      .field-grid, .field-grid.three { grid-template-columns: 1fr; }
+      .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .detail-grid, .cluster-columns { grid-template-columns: 1fr; }
+      .brand-sub { display: none; }
+      .form-actions .form-note { margin-left: 0; flex-basis: 100%; }
+    }
+    @media (max-width: 600px) {
+      .js-export-btn .btn-label, .js-import-btn .btn-label { display: none; }
+      .js-export-btn, .js-import-btn { padding: 0 10px; }
+      .topbar-inner { gap: 8px; }
+      .top-actions { gap: 5px; }
+      .brand-title { font-size: .92rem; }
+      .stage-surface { padding: 10px; }
+      .stage-bar, .stage-caption, .transport { padding-inline: 12px; }
+      .hero { padding-top: 24px; }
+      .form-section { padding: 16px; }
+      .transport-jumps .spacer { display: none; }
+    }
+    @media (max-width: 420px) {
+      .preset-grid { grid-template-columns: 1fr; }
+      .btn { padding-inline: 10px; }
+      .stage-tools { width: 100%; justify-content: space-between; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="/" aria-label="Society Observatory home">
+        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+          <rect width="36" height="36" rx="9" fill="#1E40AF"/>
+          <circle cx="14.5" cy="18" r="7" fill="none" stroke="#7DD3FC" stroke-width="2" stroke-dasharray="3 2.4"/>
+          <circle cx="21.5" cy="18" r="4.5" fill="#FBBF24" stroke="#FDE68A" stroke-width="1.5"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-title">Society Observatory</span>
+          <span class="brand-sub">One small change. Two outcomes.</span>
+        </span>
+      </a>
+      <div class="top-actions">
+        <button class="btn btn-primary js-run" id="topRunButton" type="button">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>
+          <span class="btn-label">Run</span>
+        </button>
+        <button class="btn btn-secondary js-export-btn" id="exportButton" type="button" aria-label="Export results as JSON" title="Export results as JSON">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+          <span class="btn-label">Export</span>
+        </button>
+        <button class="btn btn-secondary js-import-btn" id="importButton" type="button" aria-label="Import a results archive" title="Import a results archive">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M4 19h16"/></svg>
+          <span class="btn-label">Import</span>
+        </button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <div id="statusMessage" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="shell">
+        <div class="hero-copy">
+          <h1 class="hero-title" id="page-title">One tiny change. <em>Two different rooms.</em></h1>
+          <p class="hero-lede">Run the same small society twice. In one copy, a single person changes course by a hair. Watch who ends up together, who ends up alone, and what the room keeps the same.</p>
+        </div>
+
+        <div id="errorBanner" class="alert" role="alert" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></svg>
+          <p id="errorText"></p>
+          <button type="button" id="dismissError" aria-label="Dismiss error">Dismiss</button>
+        </div>
+
+        <section class="stage-shell" id="stageShell" aria-label="Simulation stage">
+          <div class="stage-bar">
+            <div class="stage-meta">
+              <span class="stage-status" id="stageStatus"><span class="status-dot" aria-hidden="true"></span><span id="stageStatusText">Preparing the room…</span></span>
+              <span class="stage-legend" aria-label="Stage legend">
+                <span class="legend-item"><span class="swatch swatch-before" aria-hidden="true"></span>Before: dashed outline</span>
+                <span class="legend-item"><span class="swatch swatch-after" aria-hidden="true"></span>After: filled figure</span>
+                <span class="legend-item"><span class="swatch swatch-ring" aria-hidden="true"></span>Ring: chosen person</span>
+              </span>
+            </div>
+            <div class="stage-tools">
+              <div class="segmented" role="group" aria-label="Stage view">
+                <button type="button" id="viewOverlay" data-view="overlay" aria-pressed="true">Overlay</button>
+                <button type="button" id="viewSplit" data-view="split" aria-pressed="false">Side by side</button>
+              </div>
+              <label class="toggle" for="showClusters"><input type="checkbox" id="showClusters" checked>Highlight clusters</label>
+            </div>
+          </div>
+
+          <div class="stage-surface" id="stageSurface">
+            <div class="canvas-area">
+              <div class="canvas-wrap" id="overlayWrap">
+                <canvas id="overlayCanvas" role="img" aria-label="Comparison of the untouched and changed rooms" tabindex="0"></canvas>
+              </div>
+              <div class="split-grid" id="splitGrid" hidden>
+                <div class="split-panel">
+                  <div class="canvas-wrap" id="baselineWrap"><canvas id="baselineCanvas" role="img" aria-label="Untouched room" tabindex="0"></canvas></div>
+                  <p class="split-caption">Before · untouched room</p>
+                </div>
+                <div class="split-panel">
+                  <div class="canvas-wrap" id="alteredWrap"><canvas id="alteredCanvas" role="img" aria-label="Changed room" tabindex="0"></canvas></div>
+                  <p class="split-caption">After · one tiny turn</p>
+                </div>
+              </div>
+              <div class="stage-empty" id="stageEmpty">
+                <strong id="stageEmptyTitle">Preparing the first experiment</strong>
+                <p id="stageEmptyText">The room is being set up. The first paired run usually takes well under a second.</p>
+              </div>
+            </div>
+            <div class="stage-loading" id="stageLoading" hidden>
+              <span class="spinner-lg" aria-hidden="true"></span>
+              <span>Running the room twice…</span>
+            </div>
+          </div>
+
+          <div class="stage-caption">
+            <p class="stage-caption-text" id="stageCaption">Waiting for the first result.</p>
+            <span class="auto-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+              Clusters auto-detected every frame
+            </span>
+          </div>
+
+          <div class="transport" aria-label="Timeline controls">
+            <div class="transport-main">
+              <button class="btn btn-play" id="playButton" type="button" data-transport disabled>
+                <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8V4z"/></svg>
+                <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+                <span id="playLabel">Play</span>
+              </button>
+              <div class="timeline">
+                <label class="sr-only" for="timelineRange">Timeline frame</label>
+                <input type="range" id="timelineRange" min="0" max="0" step="1" value="0" data-transport disabled>
+                <div class="timeline-meta">
+                  <span id="timeReadout">No timeline yet</span>
+                  <span id="frameReadout"></span>
+                </div>
+              </div>
+              <label class="speed-control" for="speedSelect">Speed
+                <select id="speedSelect" data-transport disabled>
+                  <option value="0.25">0.25×</option>
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="2">2×</option>
+                  <option value="4">4×</option>
+                </select>
+              </label>
+            </div>
+            <div class="transport-jumps">
+              <button class="btn btn-dark" type="button" data-jump="start" data-transport disabled>Start</button>
+              <button class="btn btn-dark" type="button" data-step="-20" data-transport disabled aria-label="Back one second">−1 s</button>
+              <button class="btn btn-dark" type="button" data-jump="nudge" data-transport disabled>Nudge moment</button>
+              <button class="btn btn-dark" type="button" data-step="20" data-transport disabled aria-label="Forward one second">+1 s</button>
+              <button class="btn btn-dark" type="button" data-jump="end" data-transport disabled>End</button>
+              <span class="spacer" aria-hidden="true"></span>
+              <span class="toggle" style="min-height:36px">Seeded, so every run can be reproduced.</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <div class="shell workspace">
+      <div class="tabbar" role="tablist" aria-label="Workspace sections">
+        <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" tabindex="0" data-tab="overview">Overview</button>
+        <button type="button" role="tab" id="tab-simulation" aria-controls="panel-simulation" aria-selected="false" tabindex="-1" data-tab="simulation">Simulation</button>
+        <button type="button" role="tab" id="tab-analysis" aria-controls="panel-analysis" aria-selected="false" tabindex="-1" data-tab="analysis">Analysis</button>
+        <button type="button" role="tab" id="tab-people" aria-controls="panel-people" aria-selected="false" tabindex="-1" data-tab="people">People</button>
+        <button type="button" role="tab" id="tab-setup" aria-controls="panel-setup" aria-selected="false" tabindex="-1" data-tab="setup">Setup &amp; API</button>
+      </div>
+
+      <section class="panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+        <div class="editorial-grid">
+          <article class="lead-story">
+            <h2 class="section-title">A hairline turn, one whole room</h2>
+            <p class="big-question" style="margin-top:12px">If one person changes course by a hair, does the room stay the same?</p>
+            <p>Two copies of the same starting room run side by side. In the changed copy, one chosen person&#39;s course is turned by a tiny amount at a chosen moment. Their speed never changes, and nothing else is touched.</p>
+            <p>At any moment, two people count as connected when they are close enough. A chain of those connections makes a cluster: one person is alone, two people are a couple, and three or more are a group. The stage and the analysis detect these clusters automatically, frame by frame.</p>
+            <div class="next-links">
+              <button type="button" class="link-button" data-goto-tab="analysis">Read the plain-language analysis →</button>
+              <button type="button" class="link-button" data-goto-tab="simulation">Explore this moment&#39;s clusters →</button>
+            </div>
+          </article>
+          <aside class="run-facts" aria-labelledby="run-facts-title">
+            <h3 id="run-facts-title">Current run</h3>
+            <dl class="fact-list" id="runFacts">
+              <div><dt>Room</dt><dd>—</dd></div>
+              <div><dt>People</dt><dd>—</dd></div>
+              <div><dt>Chosen person</dt><dd>—</dd></div>
+              <div><dt>Tiny turn</dt><dd>—</dd></div>
+              <div><dt>Starting seed</dt><dd>—</dd></div>
+            </dl>
+          </aside>
+        </div>
+
+        <section class="reading-room" aria-labelledby="reading-heading">
+          <h2 class="section-title" id="reading-heading">Reading the room</h2>
+          <p class="section-intro">The whole result in three notes. The numbers live further down, only if you want them.</p>
+          <div class="three-notes">
+            <article class="note note-before"><h3>Before the turn</h3><p id="noteBefore">Run an experiment to see the untouched room.</p></article>
+            <article class="note note-after"><h3>After the turn</h3><p id="noteAfter">The changed room will appear here.</p></article>
+            <article class="note note-steady"><h3>What held steady</h3><p id="noteSteady">We will check whether the room stayed just as busy.</p></article>
+          </div>
+        </section>
+      </section>
+
+      <section class="panel" id="panel-simulation" role="tabpanel" aria-labelledby="tab-simulation" tabindex="0" hidden>
+        <h2 class="section-title">Auto-detected clusters at this moment</h2>
+        <p class="section-intro">Scrub or play the timeline above. These lists are rebuilt from positions at the current frame, using the same nearness rule as the analysis. Use the stage toggle to compare before and after side by side.</p>
+        <div class="sim-layout">
+          <section class="live-clusters" aria-labelledby="live-clusters-title">
+            <h3 id="live-clusters-title">Who stands together right now</h3>
+            <p class="live-time" id="liveTime">No frame selected</p>
+            <div class="cluster-columns">
+              <div class="cluster-column before">
+                <h4>Before · untouched</h4>
+                <ul class="cluster-list" id="liveBefore"></ul>
+              </div>
+              <div class="cluster-column after">
+                <h4>After · changed</h4>
+                <ul class="cluster-list" id="liveAfter"></ul>
+              </div>
+            </div>
+          </section>
+          <aside class="watch-notes" aria-labelledby="watch-title">
+            <h3 id="watch-title">What to look for</h3>
+            <ul>
+              <li>Dashed blue outlines are the untouched room. Filled figures are the changed room. A ring marks the person who was nudged.</li>
+              <li>Amber hulls and labels mark clusters detected in the changed room; thin dashed hulls mark the untouched room. Turn the highlight off for a cleaner view.</li>
+              <li>Early on, the two rooms look identical. The difference starts small and then travels through later encounters.</li>
+            </ul>
+            <dl class="live-stats">
+              <div><dt>Current frame gap</dt><dd id="liveMeanGap">—</dd></div>
+              <div><dt>Farthest person</dt><dd id="liveMaxGap">—</dd></div>
+              <div><dt>People beyond one body-width</dt><dd id="liveBeyond">—</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-analysis" role="tabpanel" aria-labelledby="tab-analysis" tabindex="0" hidden>
+        <article class="analysis-lead">
+          <h2 class="section-title">What actually happened</h2>
+          <p class="analysis-headline" id="analysisHeadline">Run an experiment to see what changed.</p>
+          <p class="analysis-lede" id="analysisLede">The plain-language story will appear here.</p>
+        </article>
+
+        <section class="analysis-chosen" aria-labelledby="chosen-title">
+          <h3 id="chosen-title">The person who made the turn</h3>
+          <p id="chosenStory">No result yet.</p>
+        </section>
+
+        <section aria-labelledby="roster-heading" style="margin-top:28px">
+          <h2 class="subsection-title" id="roster-heading">Who belonged with whom at the end</h2>
+          <p class="section-intro">Clusters are detected automatically from the final frame. Groups and couples are listed by name; people who finished on their own are tucked into a fold-out so the page stays calm.</p>
+          <div class="roster-grid">
+            <article class="roster before" aria-labelledby="roster-before-title">
+              <h3 id="roster-before-title">Before · untouched room</h3>
+              <div class="roster-list" id="rosterBefore"></div>
+            </article>
+            <article class="roster after" aria-labelledby="roster-after-title">
+              <h3 id="roster-after-title">After · changed room</h3>
+              <div class="roster-list" id="rosterAfter"></div>
+            </article>
+          </div>
+        </section>
+
+        <ol class="story-beats" id="storyBeats" aria-label="What happened, step by step"></ol>
+
+        <section class="batch-callout" id="batchCallout" hidden aria-labelledby="batch-title">
+          <h3 id="batch-title">If the room is run again</h3>
+          <p id="batchStory"></p>
+        </section>
+
+        <div class="caveat" role="note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <p id="caveatText">This is a deliberately simple artificial world. It illustrates what can happen; it does not prove how a real society must behave.</p>
+        </div>
+
+        <details class="technical-details">
+          <summary>Numbers and method details for the curious</summary>
+          <div class="details-body">
+            <dl class="detail-grid" id="technicalDetails"></dl>
+            <p class="detail-note">Distances are in simulation pixels unless marked as body-widths. One body-width is one person&#39;s full diameter. Direct meetings are elastic contacts; wall bounces are counted separately. These details are optional: the story above is the main result.</p>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel" id="panel-people" role="tabpanel" aria-labelledby="tab-people" tabindex="0" hidden>
+        <h2 class="section-title">Every person, side by side</h2>
+        <p class="section-intro">Where each person ended up compared with the untouched room, and when their path first showed a measurable difference. Shift is shown in body-widths so it is easier to picture than pixels.</p>
+        <div class="people-controls">
+          <div class="field">
+            <label class="field-label" for="peopleSort">Sort people by</label>
+            <select id="peopleSort">
+              <option value="shift">Largest shift first</option>
+              <option value="changed">Cluster changed first</option>
+              <option value="person">Person number</option>
+            </select>
+          </div>
+          <label class="filter-check" for="onlyChanged"><input type="checkbox" id="onlyChanged">Show only people whose cluster changed</label>
+        </div>
+        <div class="table-shell" id="peopleTableShell">
+          <div class="table-wrap" role="region" aria-label="Person-level results table" tabindex="0">
+            <table class="people-table" id="peopleTable">
+              <caption id="peopleCaption">Final arrangement for each person.</caption>
+              <thead>
+                <tr><th scope="col">Person</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Cluster changed</th><th scope="col">Final shift</th><th scope="col">First difference</th></tr>
+              </thead>
+              <tbody id="peopleBody"></tbody>
+            </table>
+          </div>
+          <p class="table-status" id="peopleStatus" aria-live="polite"></p>
+        </div>
+        <p class="section-intro" id="peopleEmpty" hidden>No timeline frames are available in this archive, so individual positions cannot be shown. The Analysis tab still has the summary.</p>
+      </section>
+
+      <section class="panel" id="panel-setup" role="tabpanel" aria-labelledby="tab-setup" tabindex="0" hidden>
+        <h2 class="section-title">Design your own room</h2>
+        <p class="section-intro">Change the room size, the crowd, the person, the tiny turn, or the starting seed. Pick a size preset or type your own canvas dimensions. Results are reproducible from the settings and seed.</p>
+        <form class="setup-form" id="setupForm" novalidate>
+          <section class="form-section" aria-labelledby="room-size-title">
+            <h3 id="room-size-title">Room size</h3>
+            <p class="section-note">Start with a preset from Small to Humongous, or enter any custom width and height within the limits. Bigger rooms hold more people and make longer files.</p>
+            <div class="preset-grid" id="presetGrid" role="group" aria-label="World size presets"></div>
+            <div class="field-grid three">
+              <div class="field">
+                <label class="field-label" for="worldWidth">Width (simulation pixels)</label>
+                <input type="number" id="worldWidth" name="worldWidth" min="480" max="2000" step="10" required inputmode="numeric" aria-describedby="worldWidthHint">
+                <span class="field-hint" id="worldWidthHint">From 480 to 2000.</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="worldHeight">Height (simulation pixels)</label>
+                <input type="number" id="worldHeight" name="worldHeight" min="320" max="1400" step="10" required inputmode="numeric" aria-describedby="worldHeightHint">
+                <span class="field-hint" id="worldHeightHint">From 320 to 1400.</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="agentCount">People</label>
+                <input type="number" id="agentCount" name="agentCount" min="6" max="200" step="1" required inputmode="numeric" aria-describedby="agentCountHint">
+                <span class="field-hint" id="agentCountHint">At least 6 people.</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section" aria-labelledby="change-title">
+            <h3 id="change-title">The person and the tiny turn</h3>
+            <p class="section-note">Exactly one person changes course once. Their speed stays the same. Everything else in the changed room follows the same rules as the untouched room.</p>
+            <div class="field-grid">
+              <div class="field">
+                <label class="field-label" for="personIndex">Who makes the turn?</label>
+                <select id="personIndex" name="personIndex" aria-describedby="personIndexHint"></select>
+                <span class="field-hint" id="personIndexHint">Person 01 is the first person in the starting room.</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="interventionTime">When does the turn happen? (seconds)</label>
+                <input type="number" id="interventionTime" name="interventionTime" min="0" max="179.5" step="0.5" required inputmode="decimal" aria-describedby="interventionTimeHint">
+                <span class="field-hint" id="interventionTimeHint">Must be less than the total observation time.</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="angleDegrees">Size of the turn (degrees)</label>
+                <input type="number" id="angleDegrees" name="angleDegrees" min="-180" max="180" step="any" required inputmode="decimal" aria-describedby="angleHint">
+                <span class="field-hint" id="angleHint">Small numbers mean a nearly invisible turn. Use a preset or type any value.</span>
+                <div class="chip-row" role="group" aria-label="Turn size presets">
+                  <button class="chip" type="button" data-angle="1">1°</button>
+                  <button class="chip" type="button" data-angle="0.1">0.1°</button>
+                  <button class="chip" type="button" data-angle="0.01">0.01°</button>
+                  <button class="chip" type="button" data-angle="0.001">0.001°</button>
+                  <button class="chip" type="button" data-angle="0.0001">0.0001°</button>
+                  <button class="chip" type="button" data-angle="0.00001">0.00001°</button>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="seed">Starting seed</label>
+                <div class="field-row">
+                  <input type="number" id="seed" name="seed" min="1" max="2147483647" step="1" required inputmode="numeric" aria-describedby="seedHint">
+                  <button class="btn btn-secondary" type="button" id="newSeedButton">New seed</button>
+                </div>
+                <span class="field-hint" id="seedHint">The same seed rebuilds the same starting room.</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section" aria-labelledby="observation-title">
+            <h3 id="observation-title">Observation and nearness</h3>
+            <p class="section-note">These values control how long the two rooms are watched, how close counts as connected, and how many starting rooms are tested in one batch.</p>
+            <div class="field-grid three">
+              <div class="field">
+                <label class="field-label" for="duration">Observation time (seconds)</label>
+                <input type="number" id="duration" name="duration" min="10" max="180" step="1" required inputmode="decimal" aria-describedby="durationHint">
+                <span class="field-hint" id="durationHint">From 10 to 180 simulated seconds.</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="proximityRadius">Nearness distance (pixels)</label>
+                <input type="number" id="proximityRadius" name="proximityRadius" min="18" max="180" step="1" required inputmode="decimal" aria-describedby="proximityHint">
+                <span class="field-hint" id="proximityHint">Two people are linked when this close. The default is 56, about two and a half body-widths.</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="batchCount">Starting rooms in batch</label>
+                <input type="number" id="batchCount" name="batchCount" min="1" max="20" step="1" required inputmode="numeric" aria-describedby="batchHint">
+                <span class="field-hint" id="batchHint">From 1 to 20. The first seed gets the full timeline; the others contribute summaries to the batch story.</span>
+              </div>
+            </div>
+          </section>
+
+          <div class="form-actions">
+            <button class="btn btn-primary js-run" type="submit" id="formRunButton">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              Run experiment
+            </button>
+            <button class="btn btn-secondary" type="button" id="resetButton">Reset to defaults</button>
+            <span class="form-note">Runs on the local Go server. Typical runs finish in well under a second.</span>
+          </div>
+        </form>
+
+        <details class="api-details">
+          <summary>For scripts and LLMs</summary>
+          <div class="api-body">
+            <p>The same experiment is available as a JSON API. <code>POST /api/simulate</code> accepts a flat JSON request and returns a self-describing schema v3 archive with full settings, starting state, frame-by-frame positions, automatic clusters, plain-language analysis, an <code>llmGuide</code>, and a <code>dataDictionary</code>. Use <code>recordFrames: false</code> for a compact summary-only response when a whole timeline is not needed.</p>
+            <p>The curl example below mirrors the settings currently in the form. <code>GET /api/meta</code> lists defaults and limits; <code>GET /openapi.json</code> describes every field.</p>
+            <pre class="code-block" id="curlExample" tabindex="0" role="region" aria-label="Example curl request"></pre>
+            <div class="api-actions">
+              <button class="btn btn-secondary" type="button" id="copyCurlButton">Copy curl command</button>
+              <button class="btn btn-secondary" type="button" id="downloadSummaryButton">Download summary-only JSON</button>
+              <a class="btn btn-quiet" href="/openapi.json" target="_blank" rel="noopener">Open OpenAPI spec</a>
+            </div>
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p>A small artificial world for thinking about small actions and collective outcomes. It is not a prediction about real societies.</p>
+      <nav class="footer-links" aria-label="API links">
+        <a href="/api/meta">API metadata</a>
+        <a href="/api/health">Health check</a>
+        <a href="/openapi.json">OpenAPI</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+  'use strict';
+
+  const DEFAULT_SETTINGS = Object.freeze({
+    agentCount: 24, worldWidth: 720, worldHeight: 440, duration: 60, interventionTime: 12,
+    personIndex: 0, angleDegrees: 0.0001, proximityRadius: 56, seed: 20261225, batchCount: 1
+  });
+  const FALLBACK_PRESETS = [
+    { size: 1, name: 'Small', width: 560, height: 360, suggestedAgents: 16, description: 'A cosy room for quick experiments.' },
+    { size: 2, name: 'Medium', width: 720, height: 440, suggestedAgents: 24, description: 'The default room from the original experiment.' },
+    { size: 3, name: 'Large', width: 960, height: 600, suggestedAgents: 40, description: 'More people and more space for wider ripples.' },
+    { size: 4, name: 'Very large', width: 1200, height: 760, suggestedAgents: 64, description: 'A broad hall for seeing many groups at once.' },
+    { size: 5, name: 'Humongous', width: 1500, height: 900, suggestedAgents: 100, description: 'The biggest built-in room. Use a shorter duration if a run feels heavy.' }
+  ];
+  const PALETTE = ['#3478b9', '#d17b31', '#2d8b68', '#8058ad', '#bd5260', '#6d8737', '#a47a21', '#328d99', '#6b6fbc', '#b15e91', '#5b819b', '#9a704a'];
+  const SAMPLE_INTERVAL = 0.05;
+
+  const state = {
+    meta: null, presets: FALLBACK_PRESETS.slice(),
+    settings: { ...DEFAULT_SETTINGS }, archive: null, result: null, summary: null, initialPeople: [],
+    framesAvailable: false, frameCount: 0, frameIndex: 0, currentStructures: { baseline: null, altered: null },
+    viewMode: 'overlay', showClusters: true, playbackSpeed: 1, isPlaying: false,
+    playbackTimer: null, playbackAnchorFrame: 0, playbackAnchorTime: 0,
+    isRunning: false, peopleRows: [], resizeRaf: 0, activeTab: 'overview'
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const fmt = (value, digits = 2) => Number(value || 0).toFixed(digits);
+  const fmtTime = (value) => Number(value || 0).toFixed(2);
+  const personLabel = (id) => `Person ${String(Number(id) + 1).padStart(2, '0')}`;
+  const plural = (count, one, many) => count === 1 ? one : many;
+  const formatAngle = (value) => `${Number(value).toLocaleString('en-US', { maximumSignificantDigits: 8 })}°`;
+  const joinWithAnd = (items) => {
+    if (!items.length) return '';
+    if (items.length === 1) return items[0];
+    if (items.length === 2) return `${items[0]} and ${items[1]}`;
+    return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
+  };
+  const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const maxAgentsForWorld = (width, height) => clamp(Math.floor((Number(width) * Number(height)) / 6500), 6, 200);
+  const waitFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+
+  /* ---------------------------------------------------------------
+     Automatic cluster detection (same rule as the Go server)
+     --------------------------------------------------------------- */
+  function detectStructure(frame, peopleCount, proximityRadius) {
+    const adjacency = Array.from({ length: peopleCount }, () => []);
+    const edges = [];
+    const thresholdSq = proximityRadius * proximityRadius;
+    const positions = frame?.positions || [];
+    for (let first = 0; first < peopleCount; first += 1) {
+      const ax = positions[first * 2]; const ay = positions[first * 2 + 1];
+      if (!Number.isFinite(ax) || !Number.isFinite(ay)) continue;
+      for (let second = first + 1; second < peopleCount; second += 1) {
+        const bx = positions[second * 2]; const by = positions[second * 2 + 1];
+        if (!Number.isFinite(bx) || !Number.isFinite(by)) continue;
+        const dx = bx - ax; const dy = by - ay;
+        if (dx * dx + dy * dy <= thresholdSq) {
+          edges.push([first, second]);
+          adjacency[first].push(second);
+          adjacency[second].push(first);
+        }
+      }
+    }
+    const visited = Array(peopleCount).fill(false);
+    const components = [];
+    for (let start = 0; start < peopleCount; start += 1) {
+      if (visited[start]) continue;
+      const stack = [start]; const component = [];
+      visited[start] = true;
+      while (stack.length) {
+        const current = stack.pop();
+        component.push(current);
+        for (const neighbour of adjacency[current]) {
+          if (!visited[neighbour]) { visited[neighbour] = true; stack.push(neighbour); }
+        }
+      }
+      component.sort((a, b) => a - b);
+      components.push(component);
+    }
+    components.sort((a, b) => b.length - a.length || a[0] - b[0]);
+    const points = Array.from({ length: peopleCount }, (_, id) => ({ x: positions[id * 2], y: positions[id * 2 + 1] }));
+    const membership = Array(peopleCount).fill('');
+    const byPerson = Array(peopleCount).fill(null);
+    const clusters = components.map((members, id) => {
+      const signature = members.join(',');
+      const cluster = { id, size: members.length, members, kind: members.length === 1 ? 'single' : members.length === 2 ? 'pair' : 'group' };
+      for (const member of members) { membership[member] = signature; byPerson[member] = cluster; }
+      return cluster;
+    });
+    const singles = clusters.filter((c) => c.kind === 'single').length;
+    const pairs = clusters.filter((c) => c.kind === 'pair').length;
+    const groups = clusters.filter((c) => c.kind === 'group').length;
+    return { edges, adjacency, components, clusters, byPerson, membership, points, singles, pairs, groups, largest: clusters.length ? clusters[0].size : 0 };
+  }
+
+  function summarizeStructureClient(structure) {
+    if (!structure) return 'No cluster data.';
+    const parts = [];
+    if (structure.groups > 0) parts.push(`${structure.groups} ${plural(structure.groups, 'group', 'groups')} of three or more`);
+    else parts.push('no group of three or more');
+    parts.push(`${structure.pairs} ${plural(structure.pairs, 'couple', 'couples')}`);
+    parts.push(`${structure.singles} ${plural(structure.singles, 'person', 'people')} on their own`);
+    let text = `The room settled into ${joinWithAnd(parts)}.`;
+    if (structure.groups > 0) text += ` The largest group held ${structure.largest} people.`;
+    else text += ' Nobody finished in a group larger than two.';
+    return text;
+  }
+
+  function countsPhrase(structure) {
+    if (!structure) return 'no cluster data';
+    const parts = [];
+    parts.push(structure.groups > 0 ? `${structure.groups} ${plural(structure.groups, 'group', 'groups')} of three or more` : 'no larger group');
+    parts.push(`${structure.pairs} ${plural(structure.pairs, 'couple', 'couples')}`);
+    parts.push(`${structure.singles} ${plural(structure.singles, 'person', 'people')} alone`);
+    return joinWithAnd(parts);
+  }
+
+  function describePersonCluster(structure, personId) {
+    const cluster = structure?.byPerson?.[personId];
+    if (!cluster) return '—';
+    if (cluster.kind === 'single') return 'Alone';
+    if (cluster.kind === 'pair') {
+      const other = cluster.members.find((id) => id !== personId);
+      return `Couple with ${personLabel(other)}`;
+    }
+    return `Group of ${cluster.size}`;
+  }
+
+  function fullClusterMembers(cluster) {
+    return cluster.members.map(personLabel).join(', ');
+  }
+
+  /* ---------------------------------------------------------------
+     World and canvas drawing
+     --------------------------------------------------------------- */
+  function getWorld() {
+    const summaryWorld = state.summary?.world || {};
+    return {
+      width: Number(state.settings.worldWidth) || Number(summaryWorld.width) || 720,
+      height: Number(state.settings.worldHeight) || Number(summaryWorld.height) || 440,
+      radius: Number(summaryWorld.radius) || 12,
+      proximity: Number(state.settings.proximityRadius) || Number(summaryWorld.proximityRadius) || 56
+    };
+  }
+
+  function currentFrame(kind, index = state.frameIndex) {
+    const frames = state.result?.[kind === 'baseline' ? 'baselineFrames' : 'alteredFrames'];
+    return frames && frames[index] ? frames[index] : null;
+  }
+
+  function computeCurrentStructures() {
+    if (!state.framesAvailable) { state.currentStructures = { baseline: null, altered: null }; return; }
+    const base = currentFrame('baseline'); const alt = currentFrame('altered');
+    const n = state.initialPeople.length || state.settings.agentCount;
+    const proximity = getWorld().proximity;
+    state.currentStructures = {
+      baseline: base ? detectStructure(base, n, proximity) : null,
+      altered: alt ? detectStructure(alt, n, proximity) : null
+    };
+  }
+
+  function prepareCanvas(canvas, wrap, world) {
+    const rect = wrap.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pxW = Math.max(2, Math.round(rect.width * dpr));
+    const pxH = Math.max(2, Math.round(rect.height * dpr));
+    if (canvas.width !== pxW || canvas.height !== pxH) { canvas.width = pxW; canvas.height = pxH; }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(pxW / world.width, 0, 0, pxH / world.height, 0, 0);
+    return { ctx, cssScale: rect.width / world.width, pxW, pxH };
+  }
+
+  function drawBackground(ctx, world) {
+    ctx.clearRect(0, 0, world.width, world.height);
+    ctx.fillStyle = '#0B1B3A';
+    ctx.fillRect(0, 0, world.width, world.height);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 163, 184, .13)';
+    ctx.lineWidth = Math.max(0.8, world.width / 900);
+    const spacing = 60;
+    for (let x = spacing; x < world.width; x += spacing) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, world.height); ctx.stroke();
+    }
+    for (let y = spacing; y < world.height; y += spacing) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(world.width, y); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(148, 163, 184, .42)';
+    ctx.lineWidth = Math.max(1.2, world.width / 600);
+    ctx.strokeRect(0.6, 0.6, world.width - 1.2, world.height - 1.2);
+    ctx.restore();
+  }
+
+  function drawLinks(ctx, structure, cssScale, color, dash) {
+    if (!structure?.edges?.length) return;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.25 / cssScale;
+    ctx.setLineDash(dash.map((v) => v / cssScale));
+    ctx.beginPath();
+    // Edges are drawn from the current frame positions, passed through structure cache.
+    for (const [first, second] of structure.edges) {
+      const a = structure.points?.[first]; const b = structure.points?.[second];
+      if (!a || !b) continue;
+      ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function convexHull(points) {
+    if (points.length <= 1) return points.slice();
+    const pts = points.slice().sort((a, b) => a.x - b.x || a.y - b.y);
+    const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    const lower = [];
+    for (const p of pts) {
+      while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+      lower.push(p);
+    }
+    const upper = [];
+    for (let i = pts.length - 1; i >= 0; i -= 1) {
+      const p = pts[i];
+      while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+      upper.push(p);
+    }
+    lower.pop(); upper.pop();
+    return lower.concat(upper);
+  }
+
+  function expandedClusterHull(cluster, frame, world) {
+    const points = [];
+    const pad = 4;
+    const radius = world.radius + pad;
+    for (const id of cluster.members) {
+      const x = frame.positions[id * 2]; const y = frame.positions[id * 2 + 1];
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      for (let step = 0; step < 12; step += 1) {
+        const a = (step / 12) * Math.PI * 2;
+        points.push({ x: x + Math.cos(a) * radius, y: y + Math.sin(a) * radius });
+      }
+    }
+    return convexHull(points);
+  }
+
+  function drawClusterHulls(ctx, structure, frame, world, cssScale, options) {
+    const { kind, showLabels, compact = false } = options;
+    if (!structure) return;
+    const isBefore = kind === 'before';
+    const fill = isBefore ? 'rgba(125, 211, 252, .055)' : 'rgba(251, 191, 36, .10)';
+    const line = isBefore ? 'rgba(125, 211, 252, .85)' : 'rgba(251, 191, 36, .95)';
+    const textColor = isBefore ? '#BAE6FD' : '#FDE68A';
+    for (const cluster of structure.clusters) {
+      if (cluster.size < 2) continue;
+      const hull = expandedClusterHull(cluster, frame, world);
+      if (hull.length < 2) continue;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(hull[0].x, hull[0].y);
+      for (let i = 1; i < hull.length; i += 1) ctx.lineTo(hull[i].x, hull[i].y);
+      ctx.closePath();
+      ctx.fillStyle = fill; ctx.fill();
+      ctx.strokeStyle = line; ctx.lineWidth = (isBefore ? 1.7 : 2.1) / cssScale;
+      ctx.setLineDash(isBefore ? [5 / cssScale, 4 / cssScale] : []);
+      ctx.stroke();
+      ctx.restore();
+      if (showLabels) {
+        if (compact && cluster.kind === 'pair') continue;
+        let minY = Infinity; let sumX = 0; let sumY = 0;
+        for (const p of hull) { minY = Math.min(minY, p.y); sumX += p.x; sumY += p.y; }
+        const label = cluster.kind === 'pair' ? 'Couple' : `Group ${cluster.size}`;
+        const text = compact ? label : `${isBefore ? 'Before' : 'After'} · ${label}`;
+        const fontWorld = 12.5 / cssScale;
+        ctx.save();
+        ctx.font = `700 ${fontWorld}px "Fira Sans", "Segoe UI", system-ui, sans-serif`;
+        const metrics = ctx.measureText(text);
+        const padX = 7 / cssScale; const padY = 4 / cssScale;
+        const boxW = metrics.width + padX * 2; const boxH = fontWorld + padY * 2;
+        const cx = sumX / hull.length; const cy = sumY / hull.length;
+        // Place label just above the cluster, but keep it inside the canvas.
+        const x = clamp(cx - boxW / 2, 4 / cssScale, world.width - boxW - 4 / cssScale);
+        const y = clamp(minY - boxH - 5 / cssScale, 4 / cssScale, world.height - boxH - 4 / cssScale);
+        ctx.fillStyle = 'rgba(7, 17, 38, .88)';
+        ctx.strokeStyle = line; ctx.lineWidth = 1.2 / cssScale;
+        const r = 5 / cssScale;
+        ctx.beginPath();
+        ctx.roundRect(x, y, boxW, boxH, r);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = textColor; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(text, x + padX, y + boxH / 2 + 0.5 / cssScale);
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawPeople(ctx, frame, people, world, cssScale, options) {
+    const { style = 'filled', labels = true, selected = -1 } = options;
+    const n = people.length;
+    const showLabels = labels && n <= 120 && world.radius * cssScale >= 5;
+    const labelFont = clamp(12 / cssScale, world.radius * 0.85, world.radius * 1.4);
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `700 ${labelFont}px "Fira Sans", "Segoe UI", system-ui, sans-serif`;
+    for (let id = 0; id < n; id += 1) {
+      const x = frame.positions[id * 2]; const y = frame.positions[id * 2 + 1];
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      const person = people[id] || {};
+      const r = Number(person.radius) || world.radius;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      if (style === 'outline') {
+        ctx.setLineDash([]); ctx.strokeStyle = '#7DD3FC'; ctx.lineWidth = 2.1 / cssScale; ctx.stroke();
+      } else {
+        ctx.fillStyle = person.color || PALETTE[id % PALETTE.length]; ctx.fill();
+        ctx.strokeStyle = 'rgba(7, 17, 38, .92)'; ctx.lineWidth = 1.3 / cssScale; ctx.stroke();
+      }
+      if (id === selected) {
+        ctx.beginPath(); ctx.arc(x, y, r + Math.max(4, 3 / cssScale), 0, Math.PI * 2);
+        ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2.5 / cssScale; ctx.setLineDash([]); ctx.stroke();
+      }
+      if (showLabels) {
+        const label = String(id + 1);
+        if (style === 'outline') {
+          ctx.fillStyle = '#BAE6FD'; ctx.fillText(label, x, y + 0.3 / cssScale);
+        } else {
+          ctx.lineWidth = 3 / cssScale; ctx.strokeStyle = 'rgba(7, 17, 38, .92)';
+          ctx.strokeText(label, x, y + 0.3 / cssScale);
+          ctx.fillStyle = '#FFFFFF'; ctx.fillText(label, x, y + 0.3 / cssScale);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawScene(canvas, wrap, options) {
+    const { world, mode, baselineFrame, alteredFrame, baselineStructure, alteredStructure, people, showClusters, selected } = options;
+    const prepared = prepareCanvas(canvas, wrap, world);
+    if (!prepared) return;
+    const { ctx, cssScale } = prepared;
+    const narrow = wrap.getBoundingClientRect().width < 500;
+    const isCrowded = (structure) => (structure?.clusters || []).filter((c) => c.size >= 2).length > 9;
+    const compactBefore = isCrowded(baselineStructure);
+    const compactAfter = isCrowded(alteredStructure);
+    drawBackground(ctx, world);
+    if (mode === 'overlay') {
+      drawLinks(ctx, baselineStructure, cssScale, 'rgba(125, 211, 252, .38)', [4, 4]);
+      drawLinks(ctx, alteredStructure, cssScale, 'rgba(251, 191, 36, .34)', [2, 3]);
+      if (showClusters) {
+        drawClusterHulls(ctx, baselineStructure, baselineFrame, world, cssScale, { kind: 'before', showLabels: false, compact: compactBefore });
+        drawClusterHulls(ctx, alteredStructure, alteredFrame, world, cssScale, { kind: 'after', showLabels: !narrow, compact: compactAfter });
+      }
+      drawPeople(ctx, baselineFrame, people, world, cssScale, { style: 'outline', labels: false });
+      drawPeople(ctx, alteredFrame, people, world, cssScale, { style: 'filled', labels: true, selected });
+    } else if (mode === 'baseline') {
+      drawLinks(ctx, baselineStructure, cssScale, 'rgba(125, 211, 252, .40)', [4, 4]);
+      if (showClusters) drawClusterHulls(ctx, baselineStructure, baselineFrame, world, cssScale, { kind: 'before', showLabels: !narrow, compact: compactBefore });
+      drawPeople(ctx, baselineFrame, people, world, cssScale, { style: 'filled', labels: true, selected });
+    } else {
+      drawLinks(ctx, alteredStructure, cssScale, 'rgba(251, 191, 36, .38)', [3, 3]);
+      if (showClusters) drawClusterHulls(ctx, alteredStructure, alteredFrame, world, cssScale, { kind: 'after', showLabels: !narrow, compact: compactAfter });
+      drawPeople(ctx, alteredFrame, people, world, cssScale, { style: 'filled', labels: true, selected });
+    }
+  }
+
+  /* ---------------------------------------------------------------
+     Stage rendering and transport
+     --------------------------------------------------------------- */
+  function showStageEmpty(title, text) {
+    $('stageEmptyTitle').textContent = title;
+    $('stageEmptyText').textContent = text;
+    $('stageEmpty').hidden = false;
+    $('overlayWrap').hidden = true;
+    $('splitGrid').hidden = true;
+    $('stageCaption').textContent = 'Waiting for a result with timeline frames.';
+  }
+
+  function updateModeVisibility() {
+    if (!state.framesAvailable) return;
+    $('stageEmpty').hidden = true;
+    const overlay = state.viewMode === 'overlay';
+    $('overlayWrap').hidden = !overlay;
+    $('splitGrid').hidden = overlay;
+    $('viewOverlay').setAttribute('aria-pressed', String(overlay));
+    $('viewSplit').setAttribute('aria-pressed', String(!overlay));
+  }
+
+  function updateWorldAspect() {
+    const world = getWorld();
+    const ratio = `${world.width} / ${world.height}`;
+    for (const id of ['overlayWrap', 'baselineWrap', 'alteredWrap']) {
+      const el = $(id); if (el) el.style.aspectRatio = ratio;
+    }
+  }
+
+  function renderStage() {
+    if (!state.framesAvailable) return;
+    updateModeVisibility();
+    updateWorldAspect();
+    const world = getWorld();
+    const baseFrame = currentFrame('baseline');
+    const altFrame = currentFrame('altered');
+    const structures = state.currentStructures;
+    const people = state.initialPeople;
+    const selected = state.settings.personIndex;
+    if (state.viewMode === 'overlay') {
+      drawScene($('overlayCanvas'), $('overlayWrap'), {
+        world, mode: 'overlay', baselineFrame: baseFrame, alteredFrame: altFrame,
+        baselineStructure: structures.baseline, alteredStructure: structures.altered,
+        people, showClusters: state.showClusters, selected
+      });
+      $('overlayCanvas').setAttribute('aria-label', `Comparison at ${fmtTime(baseFrame.time)} seconds. Untouched room: ${countsPhrase(structures.baseline)}. Changed room: ${countsPhrase(structures.altered)}.`);
+    } else {
+      drawScene($('baselineCanvas'), $('baselineWrap'), {
+        world, mode: 'baseline', baselineFrame: baseFrame, alteredFrame: altFrame,
+        baselineStructure: structures.baseline, alteredStructure: structures.altered,
+        people, showClusters: state.showClusters, selected
+      });
+      drawScene($('alteredCanvas'), $('alteredWrap'), {
+        world, mode: 'altered', baselineFrame: baseFrame, alteredFrame: altFrame,
+        baselineStructure: structures.baseline, alteredStructure: structures.altered,
+        people, showClusters: state.showClusters, selected
+      });
+      $('baselineCanvas').setAttribute('aria-label', `Untouched room at ${fmtTime(baseFrame.time)} seconds: ${countsPhrase(structures.baseline)}.`);
+      $('alteredCanvas').setAttribute('aria-label', `Changed room at ${fmtTime(baseFrame.time)} seconds: ${countsPhrase(structures.altered)}.`);
+    }
+  }
+
+  function updateStageReadouts() {
+    if (!state.framesAvailable) return;
+    const baseFrame = currentFrame('baseline'); const altFrame = currentFrame('altered');
+    const t = baseFrame ? baseFrame.time : 0;
+    const isFinal = state.frameIndex === state.frameCount - 1;
+    const status = state.isPlaying ? 'Playing' : isFinal ? 'Final frame' : 'Paused';
+    $('stageStatusText').textContent = `${status} · ${fmtTime(t)} s`;
+    const structures = state.currentStructures;
+    const countText = countsPhrase(structures.altered);
+    $('stageCaption').textContent = `Changed world at ${fmtTime(t)} s: ${countText}. Untouched room shown as dashed outlines; clusters are detected automatically.`;
+    $('timeReadout').textContent = `${fmtTime(t)} s / ${fmt(Number(state.settings.duration) || 0, 1)} s`;
+    $('frameReadout').textContent = `Frame ${state.frameIndex + 1} of ${state.frameCount}`;
+    $('timelineRange').value = String(state.frameIndex);
+    $('timelineRange').setAttribute('aria-valuetext', `${fmtTime(t)} seconds, frame ${state.frameIndex + 1} of ${state.frameCount}`);
+    // Current frame gap statistics come from the stored divergence series.
+    const point = state.result?.divergence?.[state.frameIndex];
+    if (point) {
+      const body = getWorld().radius * 2;
+      $('liveMeanGap').textContent = `${fmt(point.mean / body, 1)} body-widths (${fmt(point.mean, 1)} px)`;
+      $('liveMaxGap').textContent = `${fmt(point.maximum / body, 1)} body-widths (${fmt(point.maximum, 1)} px)`;
+      $('liveBeyond').textContent = `${point.aboveDiameter} of ${state.initialPeople.length}`;
+    } else {
+      $('liveMeanGap').textContent = '—'; $('liveMaxGap').textContent = '—'; $('liveBeyond').textContent = '—';
+    }
+    const playButton = $('playButton');
+    playButton.querySelector('.icon-play').hidden = state.isPlaying;
+    playButton.querySelector('.icon-pause').hidden = !state.isPlaying;
+    $('playLabel').textContent = state.isPlaying ? 'Pause' : 'Play';
+    playButton.setAttribute('aria-label', state.isPlaying ? 'Pause timeline' : 'Play timeline');
+  }
+
+  function renderLiveClusters() {
+    if (!state.framesAvailable) return;
+    const frame = currentFrame('altered');
+    const structures = state.currentStructures;
+    $('liveTime').textContent = `Frame ${state.frameIndex + 1} · ${fmtTime(frame.time)} seconds`;
+    const fill = (container, structure) => {
+      container.innerHTML = '';
+      const social = structure.clusters.filter((c) => c.size >= 2);
+      if (!social.length) {
+        const li = document.createElement('li');
+        li.className = 'cluster-empty';
+        li.textContent = 'Everyone is on their own at this moment.';
+        container.appendChild(li);
+        return;
+      }
+      for (const cluster of social) {
+        const li = document.createElement('li');
+        const kind = document.createElement('span');
+        kind.className = 'cluster-kind';
+        kind.textContent = cluster.kind === 'pair' ? 'Couple' : `Group ${cluster.size}`;
+        li.appendChild(kind);
+        li.appendChild(document.createTextNode(fullClusterMembers(cluster)));
+        container.appendChild(li);
+      }
+      const singles = structure.singles;
+      if (singles > 0) {
+        const li = document.createElement('li');
+        li.style.cssText = 'color: var(--muted-fg); margin-top: 2px;';
+        li.textContent = `+ ${singles} ${plural(singles, 'person', 'people')} on their own`;
+        container.appendChild(li);
+      }
+    };
+    fill($('liveBefore'), structures.baseline);
+    fill($('liveAfter'), structures.altered);
+  }
+
+  function renderAll() {
+    if (!state.framesAvailable || !state.result) return;
+    computeCurrentStructures();
+    renderStage();
+    updateStageReadouts();
+    if (state.activeTab === 'simulation') renderLiveClusters();
+  }
+
+  function scheduleRender() {
+    if (state.resizeRaf) cancelAnimationFrame(state.resizeRaf);
+    state.resizeRaf = requestAnimationFrame(() => {
+      state.resizeRaf = 0;
+      if (state.framesAvailable) renderAll();
+    });
+  }
+
+  /* ---------------------------------------------------------------
+     Human-readable overview, analysis, and details
+     --------------------------------------------------------------- */
+  function getSummary(archive) { return archive?.result?.summary || null; }
+
+  function renderRunFacts(archive) {
+    const s = archive.settings || state.settings;
+    const summary = getSummary(archive) || {};
+    const world = summary.world || { width: s.worldWidth, height: s.worldHeight };
+    const rows = [
+      ['Room', `${Number(world.width || s.worldWidth)} × ${Number(world.height || s.worldHeight)}`],
+      ['People', String(s.agentCount)],
+      ['Chosen person', `${personLabel(s.personIndex)}${s.batchCount > 1 ? ` · ${s.batchCount} rooms` : ''}`],
+      ['Tiny turn', `${formatAngle(s.angleDegrees)} at ${fmt(Number(archive.result?.actualInterventionTime ?? s.interventionTime) || 0, 1)} s`],
+      ['Starting seed', `${s.seed}${s.batchCount > 1 ? `–${Number(s.seed) + Number(s.batchCount) - 1}` : ''}`]
+    ];
+    const list = $('runFacts');
+    list.innerHTML = '';
+    for (const [label, value] of rows) {
+      const row = document.createElement('div');
+      const dt = document.createElement('dt'); dt.textContent = label;
+      const dd = document.createElement('dd'); dd.textContent = value;
+      row.append(dt, dd); list.appendChild(row);
+    }
+  }
+
+  function steadyText(archive) {
+    const summary = getSummary(archive);
+    const pl = summary?.plainLanguage;
+    const beat = pl?.beats?.find?.((b) => /steady/i.test(b.title));
+    if (beat) return beat.body;
+    if (!summary) return 'Run an experiment to check whether the room stayed just as busy.';
+    const before = summary.baselineCollisions ?? '—'; const after = summary.alteredCollisions ?? '—';
+    return `Both runs had almost the same amount of direct meeting (${before} before, ${after} after), and total motion stayed stable. The room was about as busy as its twin; who stood together changed.`;
+  }
+
+  function renderOverview(archive) {
+    const summary = getSummary(archive);
+    if (!summary) return;
+    const base = summary.baselineStructure; const alt = summary.alteredStructure;
+    $('noteBefore').textContent = summarizeStructureClient(base);
+    $('noteAfter').textContent = summarizeStructureClient(alt);
+    $('noteSteady').textContent = steadyText(archive);
+  }
+
+  function renderRoster(container, structure) {
+    container.innerHTML = '';
+    if (!structure?.clusters?.length) {
+      const p = document.createElement('p'); p.className = 'cluster-empty'; p.textContent = 'No clusters are available for this room.';
+      container.appendChild(p); return;
+    }
+    const social = structure.clusters.filter((c) => c.size >= 2).sort((a, b) => b.size - a.size || a.members[0] - b.members[0]);
+    const singles = structure.clusters.filter((c) => c.size === 1).flatMap((c) => c.members).sort((a, b) => a - b);
+    if (!social.length) {
+      const p = document.createElement('p'); p.className = 'cluster-empty'; p.textContent = 'Nobody finished in a couple or a group at the final frame.';
+      container.appendChild(p);
+    }
+    for (const cluster of social) {
+      const item = document.createElement('div'); item.className = 'roster-item';
+      const strong = document.createElement('strong');
+      strong.textContent = cluster.kind === 'pair' ? 'Couple' : `Group of ${cluster.size}`;
+      const span = document.createElement('span');
+      span.textContent = fullClusterMembers(cluster);
+      item.append(strong, span); container.appendChild(item);
+    }
+    if (singles.length) {
+      const details = document.createElement('details'); details.className = 'roster-singles';
+      const summaryEl = document.createElement('summary');
+      summaryEl.textContent = `Show ${singles.length} ${plural(singles.length, 'person', 'people')} on their own`;
+      const p = document.createElement('p'); p.textContent = singles.map(personLabel).join(', ');
+      details.append(summaryEl, p); container.appendChild(details);
+    }
+  }
+
+  function addDetail(container, label, value) {
+    const wrap = document.createElement('div');
+    const dt = document.createElement('dt'); dt.textContent = label;
+    const dd = document.createElement('dd'); dd.textContent = value;
+    wrap.append(dt, dd); container.appendChild(wrap);
+  }
+
+  function renderTechnicalDetails(archive) {
+    const s = archive.settings || {}; const summary = getSummary(archive); const container = $('technicalDetails');
+    container.innerHTML = '';
+    if (!summary) return;
+    const world = summary.world || {};
+    const radius = Number(world.radius) || 12; const body = radius * 2;
+    const stats = summary.finalStats || {};
+    const rel = summary.relationships || {};
+    const contacts = summary.interventionContacts || {};
+    const base = summary.baselineStructure || {}; const alt = summary.alteredStructure || {};
+    const mean = Number(stats.mean) || 0;
+    addDetail(container, 'Room', `${Number(world.width || s.worldWidth)} × ${Number(world.height || s.worldHeight)} px`);
+    addDetail(container, 'People', String(s.agentCount));
+    addDetail(container, 'Chosen person', `${personLabel(s.personIndex)} (data index ${s.personIndex})`);
+    addDetail(container, 'Tiny turn', `${formatAngle(s.angleDegrees)} at ${fmtTime(archive.result.actualInterventionTime)} s`);
+    addDetail(container, 'Nearness threshold', `${Number(s.proximityRadius) || 56} px`);
+    addDetail(container, 'Seed / batch', `${archive.result.seed}${(s.batchCount || 1) > 1 ? ` · ${s.batchCount} runs` : ''}`);
+    addDetail(container, 'Final average gap', `${fmt(mean)} px · ${fmt(mean / body, 1)} body-widths`);
+    addDetail(container, 'Final median / max gap', `${fmt(stats.median)} px / ${fmt(stats.maximum)} px`);
+    addDetail(container, 'People beyond one body-width', `${stats.aboveDiameter ?? '—'} of ${s.agentCount}`);
+    addDetail(container, 'First direct meeting after turn', contacts.firstContact ? `${personLabel(contacts.firstContact.partnerId)} at ${fmtTime(contacts.firstContact.time)} s` : 'none');
+    addDetail(container, 'Chosen person’s post-turn meetings', `${contacts.contactCount ?? 0} meetings · ${(contacts.uniquePartners || []).length} different people`);
+    addDetail(container, 'First measurable difference', summary.firstDetectableTime === null || summary.firstDetectableTime === undefined ? 'not detected' : `${fmtTime(summary.firstDetectableTime)} s`);
+    addDetail(container, 'Peak average gap', `${fmt(summary.peakMean?.value)} px at ${fmtTime(summary.peakMean?.time)} s`);
+    addDetail(container, 'Clusters before', `${base.groups ?? 0} groups · ${base.pairs ?? 0} couples · ${base.singles ?? 0} alone · largest ${base.largest ?? 0}`);
+    addDetail(container, 'Clusters after', `${alt.groups ?? 0} groups · ${alt.pairs ?? 0} couples · ${alt.singles ?? 0} alone · largest ${alt.largest ?? 0}`);
+    addDetail(container, 'Nearness links gained / lost', `${(rel.gained || []).length} gained / ${(rel.lost || []).length} lost`);
+    addDetail(container, 'People whose cluster changed', `${rel.peopleWithChangedGroup ?? 0} of ${s.agentCount}`);
+    addDetail(container, 'Old couples / groups unchanged', `${rel.survivedPairs ?? '—'} / ${rel.survivedGroups ?? '—'}`);
+    addDetail(container, 'People with different meeting partners', String(summary.interactionPartnerChanges ?? '—'));
+    addDetail(container, 'Direct meetings (before / after)', `${summary.baselineCollisions ?? '—'} / ${summary.alteredCollisions ?? '—'}`);
+    addDetail(container, 'Wall bounces (before / after)', `${summary.baselineWallBounces ?? '—'} / ${summary.alteredWallBounces ?? '—'}`);
+    const energyDiff = Number(summary.energyDifferencePercent);
+    addDetail(container, 'Total motion (before / after)', `${fmt(summary.baselineEnergy, 1)} / ${fmt(summary.alteredEnergy, 1)} (difference ${energyDiff < 0.001 ? energyDiff.toExponential(1) : fmt(energyDiff, 3)}%)`);
+    addDetail(container, 'Stored samples', `${summary.samples ?? state.frameCount}`);
+    const agg = archive.batchAggregate;
+    if (agg && agg.runs > 1) {
+      addDetail(container, 'Batch mean / median final gap', `${fmt(agg.meanDisplacement)} px / ${fmt(agg.medianDisplacement)} px`);
+      addDetail(container, 'Batch runs with link / cluster changes', `${agg.runsWithRelationshipChanges} / ${agg.runsWithGroupChanges} of ${agg.runs}`);
+      addDetail(container, 'Contacts vs final gap correlation', agg.contactDisplacementCorrelation === null || agg.contactDisplacementCorrelation === undefined ? 'not defined' : fmt(agg.contactDisplacementCorrelation, 3));
+    }
+  }
+
+  function buildFallbackPlainLanguage(archive) {
+    const s = archive.settings || { ...DEFAULT_SETTINGS };
+    const summary = getSummary(archive) || {};
+    const base = summary.baselineStructure || {}; const alt = summary.alteredStructure || {};
+    const personIdx = Number(s.personIndex) || 0;
+    const findCluster = (structure, id) => (structure?.clusters || []).find((c) => (c.members || []).includes(id)) || null;
+    const beforeCluster = findCluster(base, personIdx);
+    const afterCluster = findCluster(alt, personIdx);
+    const describe = (cluster) => {
+      if (!cluster) return 'part of no cluster';
+      if (cluster.kind === 'single') return 'on their own';
+      if (cluster.kind === 'pair') {
+        const other = cluster.members.find((id) => id !== personIdx);
+        return `part of a couple with ${personLabel(other)}`;
+      }
+      return `part of a group of ${cluster.size}`;
+    };
+    const stats = summary.finalStats || {};
+    const rel = summary.relationships || {};
+    const changed = rel.peopleWithChangedGroup ?? 0;
+    const total = s.agentCount;
+    const links = (rel.gained || []).length + (rel.lost || []).length;
+    const body = 24;
+    const first = summary.interventionContacts?.firstContact;
+    const meanBodies = (Number(stats.mean) || 0) / body;
+    const maxBodies = (Number(stats.maximum) || 0) / body;
+    return {
+      headline: changed === 0 && links === 0 ? 'The room absorbed the tiny turn.' : changed === total ? 'One tiny turn reshuffled the whole room.' : 'A tiny turn redrew who stands with whom.',
+      lede: `The same room was run twice. In one version, ${personLabel(personIdx)} made one almost invisible turn at ${fmt(Number(s.interventionTime) || 0, 1)} seconds. In the other, nothing was changed. Here is what became different, in plain language.`,
+      chosenPerson: `${personLabel(personIdx)} started as the chosen person. In the untouched room they were ${describe(beforeCluster)}. In the changed room they were ${describe(afterCluster)}.${first ? ` After the turn they first met ${personLabel(first.partnerId)} at ${fmtTime(first.time)} seconds.` : ' They had no direct meetings with anyone after the turn.'}`,
+      beats: [
+        { title: 'The small turn', body: `At ${fmt(Number(s.interventionTime) || 0, 1)} seconds, ${personLabel(personIdx)} changed course by ${formatAngle(s.angleDegrees)}. Their speed did not change, and everything else began from the same setup.` },
+        { title: 'The first ripple', body: `${first ? `The first direct meeting after the turn was with ${personLabel(first.partnerId)} at ${fmtTime(first.time)} seconds.` : 'The nudged person had no direct meetings after the turn.'} ${summary.firstDetectableTime !== null && summary.firstDetectableTime !== undefined ? `A measurable difference in positions first appeared at about ${fmtTime(summary.firstDetectableTime)} seconds.` : 'No measurable positional difference appeared at the stored sample points.'}` },
+        { title: 'How far the room moved', body: `By the end, the average person stood about ${fmt(meanBodies, 1)} body-widths from where they would have been in the untouched room. The largest gap was about ${fmt(maxBodies, 1)} body-widths.` },
+        { title: 'Who belonged with whom', body: `${summarizeStructureClient(base)} ${summarizeStructureClient(alt)} ${changed} of ${total} people belonged to a different cluster than in the untouched room. ${(rel.lost || []).length} old nearness links disappeared and ${(rel.gained || []).length} new links appeared.` },
+        { title: 'What held steady', body: `Both runs recorded about the same amount of direct meeting (${summary.baselineCollisions ?? '—'} before, ${summary.alteredCollisions ?? '—'} after), and the total amount of motion stayed practically unchanged. The room was just as busy; who ended up near whom changed.` },
+        { title: 'What this suggests', body: 'A change that began in one person did not stay with that person. It travelled through a chain of meetings and altered the final arrangement of the room while leaving the room’s overall level of activity almost untouched.' }
+      ],
+      caveat: 'This is a deliberately simple artificial world. It illustrates what can happen; it does not prove how a real society, friendship group, or country must behave.'
+    };
+  }
+
+  function finalFramePositions(archive, kind) {
+    const frames = archive?.result?.[kind === 'baseline' ? 'baselineFrames' : 'alteredFrames'];
+    if (Array.isArray(frames) && frames.length) return frames[frames.length - 1].positions;
+    return [];
+  }
+
+  function renderAnalysis(archive) {
+    const summary = getSummary(archive);
+    if (!summary) return;
+    const pl = summary.plainLanguage && Array.isArray(summary.plainLanguage.beats) ? summary.plainLanguage : buildFallbackPlainLanguage(archive);
+    $('analysisHeadline').textContent = pl.headline;
+    $('analysisLede').textContent = pl.lede;
+    $('chosenStory').textContent = pl.chosenPerson;
+    $('caveatText').textContent = pl.caveat;
+    renderRoster($('rosterBefore'), summary.baselineStructure);
+    renderRoster($('rosterAfter'), summary.alteredStructure);
+    const list = $('storyBeats'); list.innerHTML = '';
+    pl.beats.forEach((beat, index) => {
+      const li = document.createElement('li');
+      li.dataset.beat = String(index + 1);
+      const h3 = document.createElement('h3'); h3.textContent = beat.title;
+      const p = document.createElement('p'); p.textContent = beat.body;
+      li.append(h3, p); list.appendChild(li);
+    });
+    const batchStory = pl.batchStory || '';
+    if (batchStory) {
+      $('batchCallout').hidden = false;
+      $('batchStory').textContent = batchStory;
+    } else {
+      $('batchCallout').hidden = true;
+      $('batchStory').textContent = '';
+    }
+    renderTechnicalDetails(archive);
+  }
+
+  /* ---------------------------------------------------------------
+     People table
+     --------------------------------------------------------------- */
+  function computePeopleRows(archive) {
+    const summary = getSummary(archive);
+    if (!state.framesAvailable || !summary) return [];
+    const baseFrame = archive.result.baselineFrames[archive.result.baselineFrames.length - 1];
+    const altFrame = archive.result.alteredFrames[archive.result.alteredFrames.length - 1];
+    const n = archive.initialPeople.length || archive.settings.agentCount;
+    const proximity = Number(summary.world?.proximityRadius ?? archive.settings.proximityRadius) || 56;
+    const baseStructure = detectStructure(baseFrame, n, proximity);
+    const altStructure = detectStructure(altFrame, n, proximity);
+    const radius = Number(summary.world?.radius) || 12;
+    const rows = [];
+    for (let id = 0; id < n; id += 1) {
+      const dx = altFrame.positions[id * 2] - baseFrame.positions[id * 2];
+      const dy = altFrame.positions[id * 2 + 1] - baseFrame.positions[id * 2 + 1];
+      const shiftPx = Math.hypot(dx, dy);
+      const firstDiff = summary.firstPersonDivergence?.[id];
+      rows.push({
+        id,
+        before: describePersonCluster(baseStructure, id),
+        after: describePersonCluster(altStructure, id),
+        changed: baseStructure.membership[id] !== altStructure.membership[id],
+        shiftPx,
+        shiftBodies: shiftPx / (radius * 2),
+        firstDiff: firstDiff === null || firstDiff === undefined ? null : Number(firstDiff)
+      });
+    }
+    return rows;
+  }
+
+  function renderPeopleTable() {
+    const shell = $('peopleTableShell');
+    const empty = $('peopleEmpty');
+    if (!state.framesAvailable || !state.peopleRows.length) {
+      shell.hidden = true; empty.hidden = false; return;
+    }
+    shell.hidden = false; empty.hidden = true;
+    const onlyChanged = $('onlyChanged').checked;
+    const sortMode = $('peopleSort').value;
+    let rows = state.peopleRows.filter((row) => !onlyChanged || row.changed);
+    if (sortMode === 'person') rows.sort((a, b) => a.id - b.id);
+    else if (sortMode === 'changed') rows.sort((a, b) => Number(b.changed) - Number(a.changed) || b.shiftPx - a.shiftPx || a.id - b.id);
+    else rows.sort((a, b) => b.shiftPx - a.shiftPx || a.id - b.id);
+    const body = $('peopleBody'); body.innerHTML = '';
+    for (const row of rows) {
+      const tr = document.createElement('tr');
+      if (row.id === state.settings.personIndex) tr.className = 'is-chosen';
+      const cells = [
+        ['Person', null],
+        ['Before', row.before],
+        ['After', row.after],
+        ['Cluster changed', row.changed ? 'Yes' : 'No'],
+        ['Final shift', `${fmt(row.shiftBodies, 1)} body-widths`],
+        ['First difference', row.firstDiff === null ? '—' : `${fmtTime(row.firstDiff)} s`]
+      ];
+      cells.forEach(([label, value], index) => {
+        const td = document.createElement('td'); td.dataset.label = label;
+        if (index === 0) {
+          const wrap = document.createElement('span'); wrap.className = 'person-cell';
+          const dot = document.createElement('span'); dot.className = 'person-dot'; dot.setAttribute('aria-hidden', 'true');
+          dot.style.background = state.initialPeople[row.id]?.color || PALETTE[row.id % PALETTE.length];
+          const name = document.createElement('span'); name.textContent = personLabel(row.id);
+          wrap.append(dot, name);
+          if (row.id === state.settings.personIndex) {
+            const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'chosen'; wrap.appendChild(tag);
+          }
+          td.appendChild(wrap);
+        } else if (index === 4) {
+          const span = document.createElement('span'); span.className = 'num'; span.textContent = value;
+          span.title = `${fmt(row.shiftPx)} pixels`; td.appendChild(span);
+        } else if (index === 3) {
+          const span = document.createElement('span'); span.className = row.changed ? 'changed-yes' : 'changed-no'; span.textContent = value; td.appendChild(span);
+        } else if (index === 5) {
+          const span = document.createElement('span'); span.className = 'num'; span.textContent = value; td.appendChild(span);
+        } else {
+          td.textContent = value;
+        }
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    }
+    $('peopleCaption').textContent = `Final arrangement for each person, ${sortMode === 'person' ? 'sorted by person number' : sortMode === 'changed' ? 'sorted by cluster change' : 'sorted by largest shift'}. The chosen person is marked.`;
+    $('peopleStatus').textContent = `Showing ${rows.length} of ${state.peopleRows.length} ${plural(state.peopleRows.length, 'person', 'people')}.`;
+  }
+
+  function renderArchiveUI(archive) {
+    const summary = getSummary(archive);
+    if (!summary) return;
+    state.archive = archive;
+    state.settings = { ...DEFAULT_SETTINGS, ...(archive.settings || {}) };
+    state.result = archive.result;
+    state.summary = summary;
+    state.initialPeople = Array.isArray(archive.initialPeople) ? archive.initialPeople : [];
+    const frames = archive.result?.baselineFrames;
+    state.framesAvailable = Array.isArray(frames) && frames.length > 0 && Array.isArray(archive.result.alteredFrames) && archive.result.alteredFrames.length === frames.length;
+    state.frameCount = state.framesAvailable ? frames.length : 0;
+    state.frameIndex = state.framesAvailable ? state.frameCount - 1 : 0;
+    pausePlayback({ silent: true });
+    state.peopleRows = computePeopleRows(archive);
+    setFormSettings(state.settings);
+    renderRunFacts(archive);
+    renderOverview(archive);
+    renderAnalysis(archive);
+    renderPeopleTable();
+    updateTransportEnabled(state.framesAvailable);
+    if (state.framesAvailable) {
+      showStageEmpty('', ''); // hides below via updateModeVisibility
+      renderAll();
+      if (state.activeTab === 'simulation') renderLiveClusters();
+    } else {
+      showStageEmpty('This archive contains a summary only', 'Plain-language analysis and cluster rosters are available in the Analysis tab. Timeline frames were left out, so the stage and per-person table cannot be shown. Run the experiment with frames enabled, or export with recordFrames true, to inspect the timeline.');
+      $('timelineRange').max = '0'; $('timelineRange').value = '0';
+      $('timeReadout').textContent = 'No timeline in this archive'; $('frameReadout').textContent = '';
+      $('stageStatusText').textContent = 'Summary only · no timeline';
+      $('stageCaption').textContent = 'Clusters and analysis are available without a timeline.';
+      $('liveAfter').innerHTML = ''; $('liveBefore').innerHTML = '';
+    }
+    updateApiExamples(state.settings);
+  }
+
+  /* ---------------------------------------------------------------
+     Form helpers
+     --------------------------------------------------------------- */
+  const FIELD_IDS = {
+    worldWidth: 'worldWidth', worldHeight: 'worldHeight', agentCount: 'agentCount', duration: 'duration',
+    interventionTime: 'interventionTime', personIndex: 'personIndex', angleDegrees: 'angleDegrees',
+    proximityRadius: 'proximityRadius', seed: 'seed', batchCount: 'batchCount'
+  };
+
+  function numField(id) {
+    const raw = $(id).value.trim();
+    return raw === '' ? NaN : Number(raw);
+  }
+
+  function readFormSettings() {
+    return {
+      worldWidth: numField('worldWidth'), worldHeight: numField('worldHeight'),
+      agentCount: Math.round(numField('agentCount')), duration: numField('duration'),
+      interventionTime: numField('interventionTime'), personIndex: Number.parseInt($('personIndex').value, 10),
+      angleDegrees: numField('angleDegrees'), proximityRadius: numField('proximityRadius'),
+      seed: Math.round(numField('seed')), batchCount: Math.round(numField('batchCount'))
+    };
+  }
+
+  function validateClientSettings(s) {
+    if (!Number.isFinite(s.worldWidth) || s.worldWidth < 480 || s.worldWidth > 2000) return { field: 'worldWidth', message: 'Room width must be between 480 and 2000 simulation pixels.' };
+    if (!Number.isFinite(s.worldHeight) || s.worldHeight < 320 || s.worldHeight > 1400) return { field: 'worldHeight', message: 'Room height must be between 320 and 1400 simulation pixels.' };
+    const maxAgents = maxAgentsForWorld(s.worldWidth, s.worldHeight);
+    if (!Number.isFinite(s.agentCount) || s.agentCount < 6 || s.agentCount > 200) return { field: 'agentCount', message: 'The number of people must be a whole number between 6 and 200.' };
+    if (s.agentCount > maxAgents) return { field: 'agentCount', message: `A ${Math.round(s.worldWidth)} × ${Math.round(s.worldHeight)} room holds at most ${maxAgents} people comfortably. Increase the room size or lower the number of people.` };
+    if (!Number.isFinite(s.duration) || s.duration < 10 || s.duration > 180) return { field: 'duration', message: 'Observation time must be between 10 and 180 seconds.' };
+    if (!Number.isFinite(s.interventionTime) || s.interventionTime < 0 || s.interventionTime >= s.duration) return { field: 'interventionTime', message: `The turn must happen at or after 0 seconds and before the observation ends (${fmt(s.duration, 1)} seconds).` };
+    if (!Number.isFinite(s.personIndex) || s.personIndex < 0 || s.personIndex >= s.agentCount) return { field: 'personIndex', message: `Choose a person between Person 01 and Person ${String(s.agentCount).padStart(2, '0')}.` };
+    if (!Number.isFinite(s.angleDegrees) || s.angleDegrees < -180 || s.angleDegrees > 180) return { field: 'angleDegrees', message: 'The turn size must be between −180 and 180 degrees.' };
+    if (!Number.isFinite(s.proximityRadius) || s.proximityRadius < 18 || s.proximityRadius > 180) return { field: 'proximityRadius', message: 'Nearness distance must be between 18 and 180 simulation pixels.' };
+    if (!Number.isFinite(s.seed) || s.seed < 1 || s.seed > 2147483647) return { field: 'seed', message: 'The starting seed must be a whole number between 1 and 2147483647.' };
+    if (!Number.isFinite(s.batchCount) || s.batchCount < 1 || s.batchCount > 20) return { field: 'batchCount', message: 'Batch count must be a whole number between 1 and 20.' };
+    return null;
+  }
+
+  function syncPersonOptions(preferred) {
+    const select = $('personIndex');
+    const previous = Number.isFinite(preferred) ? preferred : Number.parseInt(select.value, 10) || 0;
+    const rawAgents = Math.round(numField('agentCount'));
+    const count = clamp(Number.isFinite(rawAgents) ? rawAgents : 24, 1, 200);
+    select.innerHTML = '';
+    for (let id = 0; id < count; id += 1) {
+      const option = document.createElement('option');
+      option.value = String(id);
+      option.textContent = personLabel(id);
+      select.appendChild(option);
+    }
+    const chosen = clamp(previous, 0, count - 1);
+    select.value = String(chosen);
+  }
+
+  function suggestedAgentsFor(width, height) {
+    const exact = state.presets.find((p) => Number(p.width) === Number(width) && Number(p.height) === Number(height));
+    if (exact) return exact.suggestedAgents;
+    return clamp(Math.round((Number(width) * Number(height)) / 13200), 6, 200);
+  }
+
+  function updateFormHints() {
+    const width = numField('worldWidth'); const height = numField('worldHeight');
+    const agentsInput = $('agentCount');
+    if (Number.isFinite(width) && Number.isFinite(height) && width >= 480 && height >= 320) {
+      const maxAgents = maxAgentsForWorld(width, height);
+      agentsInput.max = String(maxAgents);
+      const current = Math.round(numField('agentCount'));
+      const suggestion = suggestedAgentsFor(width, height);
+      let hint = `Up to ${maxAgents} people fit in this room. A comfortable crowd for this size is about ${suggestion}.`;
+      if (Number.isFinite(current) && current > maxAgents) hint = `Too many people for this room: the limit is ${maxAgents}. Increase the room size or lower the number of people.`;
+      $('agentCountHint').textContent = hint;
+    } else {
+      agentsInput.removeAttribute('max');
+      $('agentCountHint').textContent = 'Choose a valid room size to see how many people fit.';
+    }
+    const duration = numField('duration');
+    if (Number.isFinite(duration)) {
+      $('interventionTimeHint').textContent = `Must be at least 0 and less than the observation time (currently ${fmt(duration, 1)} s).`;
+    }
+  }
+
+  function syncPresetState() {
+    const width = numField('worldWidth'); const height = numField('worldHeight');
+    $('presetGrid').querySelectorAll('.preset-btn').forEach((button) => {
+      const preset = state.presets.find((p) => String(p.size) === button.dataset.size);
+      const active = Boolean(preset) && Number(preset.width) === width && Number(preset.height) === height;
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function applyPreset(preset) {
+    $('worldWidth').value = String(preset.width);
+    $('worldHeight').value = String(preset.height);
+    $('agentCount').value = String(preset.suggestedAgents);
+    syncPersonOptions(Math.min(Number.parseInt($('personIndex').value, 10) || 0, preset.suggestedAgents - 1));
+    updateFormHints(); syncPresetState(); updateApiExamples(readFormSettings());
+    setStatus(`${preset.name} room selected: ${preset.width} × ${preset.height} with about ${preset.suggestedAgents} people. Press Run experiment to apply it.`);
+  }
+
+  function renderPresets(presets) {
+    state.presets = Array.isArray(presets) && presets.length ? presets : FALLBACK_PRESETS.slice();
+    const grid = $('presetGrid'); grid.innerHTML = '';
+    for (const preset of state.presets) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'preset-btn'; button.dataset.size = String(preset.size);
+      button.setAttribute('aria-pressed', 'false');
+      button.title = preset.description || '';
+      const size = document.createElement('span'); size.className = 'preset-size'; size.textContent = `Size ${preset.size}`;
+      const name = document.createElement('strong'); name.textContent = preset.name;
+      const dims = document.createElement('span'); dims.className = 'preset-dim';
+      dims.textContent = `${preset.width} × ${preset.height} · about ${preset.suggestedAgents} people`;
+      button.append(size, name, dims);
+      grid.appendChild(button);
+    }
+    syncPresetState();
+  }
+
+  function setFormSettings(settings) {
+    const s = { ...DEFAULT_SETTINGS, ...(settings || {}) };
+    for (const [key, value] of Object.entries({
+      worldWidth: s.worldWidth, worldHeight: s.worldHeight, agentCount: s.agentCount, duration: s.duration,
+      interventionTime: s.interventionTime, angleDegrees: s.angleDegrees, proximityRadius: s.proximityRadius,
+      seed: s.seed, batchCount: s.batchCount
+    })) { if ($(key)) $(key).value = String(value); }
+    syncPersonOptions(Number(s.personIndex) || 0);
+    updateFormHints(); syncPresetState(); updateApiExamples(s);
+  }
+
+  /* ---------------------------------------------------------------
+     Error and status messages
+     --------------------------------------------------------------- */
+  function showError(message, field) {
+    $('errorText').textContent = message;
+    $('errorBanner').hidden = false;
+    document.querySelectorAll('[aria-invalid="true"]').forEach((el) => el.removeAttribute('aria-invalid'));
+    if (field && FIELD_IDS[field]) {
+      const el = $(FIELD_IDS[field]);
+      if (el) el.setAttribute('aria-invalid', 'true');
+    }
+    $('errorBanner').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function hideError() {
+    $('errorBanner').hidden = true;
+    document.querySelectorAll('[aria-invalid="true"]').forEach((el) => el.removeAttribute('aria-invalid'));
+  }
+  function setStatus(text) { $('statusMessage').textContent = text; }
+
+  function focusField(field) {
+    if (!field || !FIELD_IDS[field]) return;
+    const el = $(FIELD_IDS[field]);
+    if (!el) return;
+    if (state.activeTab !== 'setup') switchTab('setup', { focusTab: false });
+    requestAnimationFrame(() => { try { el.focus({ preventScroll: false }); } catch (_) { el.focus(); } });
+  }
+
+  function friendlyError(error) {
+    const message = error && error.message ? error.message : String(error);
+    if (error && error.name === 'TypeError' && /fetch|network|load failed/i.test(message)) {
+      return 'Could not reach the simulation server. Start it with ./server.sh start, then open http://127.0.0.1:8787 in your browser.';
+    }
+    return message;
+  }
+
+  /* ---------------------------------------------------------------
+     API calls, downloads, imports
+     --------------------------------------------------------------- */
+  async function apiSimulate(settings, { summaryOnly = false } = {}) {
+    const body = { ...settings, recordFrames: !summaryOnly };
+    let response;
+    try {
+      response = await fetch('/api/simulate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    } catch (networkError) {
+      const error = new Error('network'); error.name = 'TypeError'; throw error;
+    }
+    let payload = null;
+    try { payload = await response.json(); } catch (_) { payload = null; }
+    if (!response.ok) {
+      const detail = payload && payload.error ? payload.error : {};
+      const error = new Error(detail.message || `The server returned status ${response.status}.`);
+      if (detail.field) error.field = detail.field;
+      throw error;
+    }
+    if (!payload || typeof payload !== 'object') throw new Error('The server returned an unexpected response.');
+    return payload;
+  }
+
+  function setRunning(running) {
+    state.isRunning = running;
+    document.querySelectorAll('.js-run').forEach((button) => {
+      button.disabled = running;
+      button.setAttribute('aria-busy', String(running));
+    });
+    $('downloadSummaryButton').disabled = running;
+    $('stageLoading').hidden = !running;
+    if (running) {
+      $('stageLoading').querySelector('span:last-child').textContent = 'Running the room twice…';
+    }
+  }
+
+  function fileBase(archive, suffix) {
+    const seed = archive?.settings?.seed ?? archive?.result?.seed ?? 'unknown';
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    return `society-observatory-seed-${seed}-${suffix}-${stamp}`;
+  }
+
+  function downloadArchive(payload, filename) {
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = filename;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function runFromSettings(settings, { summaryOnly = false } = {}) {
+    if (state.isRunning) return;
+    setRunning(true); hideError();
+    setStatus(summaryOnly ? 'Running a compact batch for summary export.' : 'Running both rooms and detecting clusters.');
+    if (summaryOnly) $('stageLoading').querySelector('span:last-child').textContent = 'Running a compact summary batch…';
+    try {
+      const archive = await apiSimulate(settings, { summaryOnly });
+      if (summaryOnly) {
+        downloadArchive(archive, `${fileBase(archive, 'summary')}.json`);
+        setStatus('Summary-only JSON downloaded. It contains settings, analysis, clusters, and LLM guidance, without timeline frames.');
+        return;
+      }
+      const normalized = normalizeArchive(archive);
+      renderArchiveUI(normalized);
+      const headline = normalized.result.summary.plainLanguage?.headline || 'Experiment complete.';
+      setStatus(`Run complete: ${headline}`);
+    } catch (error) {
+      const message = friendlyError(error);
+      showError(message, error.field);
+      setStatus(`The experiment could not run. ${message}`);
+      if (!state.archive) {
+        showStageEmpty('The experiment could not run', message);
+        $('stageStatusText').textContent = 'No result yet';
+      }
+      if (error.field) focusField(error.field);
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  function runFromForm() {
+    const settings = readFormSettings();
+    const problem = validateClientSettings(settings);
+    if (problem) {
+      showError(problem.message, problem.field);
+      setStatus(`Please fix the setup: ${problem.message}`);
+      focusField(problem.field);
+      return;
+    }
+    runFromSettings(settings);
+  }
+
+  function pickArchiveFile() { $('importFile').click(); }
+
+  async function importArchiveFile(file) {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      let raw;
+      try { raw = JSON.parse(text); } catch (_) { throw new Error('That file is not valid JSON. Choose a Society Observatory archive exported as JSON.'); }
+      const archive = normalizeArchive(raw);
+      hideError();
+      renderArchiveUI(archive);
+      if (state.activeTab === 'simulation') renderLiveClusters();
+      setStatus(`Imported ${file.name}. ${archive.result.summary.plainLanguage?.headline || 'Archive ready.'}`);
+    } catch (error) {
+      showError(error.message || 'The archive could not be imported.');
+      setStatus('Import failed. The previous result is still shown.');
+    } finally {
+      $('importFile').value = '';
+    }
+  }
+
+  /* ---------------------------------------------------------------
+     Archive normalization and compatibility
+     --------------------------------------------------------------- */
+  function ensureStructureFromFrame(existing, frame, n, proximity, radius) {
+    if (existing && Array.isArray(existing.clusters) && existing.clusters.length) return existing;
+    const detected = detectStructure(frame, n, proximity);
+    const out = existing && typeof existing === 'object' ? existing : {};
+    const clusters = detected.clusters.map((cluster) => {
+      let minX = Infinity; let minY = Infinity; let maxX = -Infinity; let maxY = -Infinity; let sumX = 0; let sumY = 0;
+      for (const id of cluster.members) {
+        const x = frame.positions[id * 2]; const y = frame.positions[id * 2 + 1];
+        if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+        minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+        sumX += x; sumY += y;
+      }
+      const count = cluster.members.length || 1;
+      return {
+        id: cluster.id, size: cluster.size, kind: cluster.kind, members: cluster.members,
+        centroid: { x: sumX / count, y: sumY / count },
+        bounds: { minX: minX === Infinity ? 0 : minX, minY: minY === Infinity ? 0 : minY, maxX: maxX === -Infinity ? 0 : maxX, maxY: maxY === -Infinity ? 0 : maxY }
+      };
+    });
+    Object.assign(out, { singles: detected.singles, pairs: detected.pairs, groups: detected.groups, largest: detected.largest, components: detected.components, clusters });
+    return out;
+  }
+
+  function normalizeArchive(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('The file does not contain a Society Observatory archive.');
+    if (raw.format !== 'one-change-two-outcomes') throw new Error('This file is not a Society Observatory archive (missing format marker "one-change-two-outcomes").');
+    const version = Number(raw.schemaVersion);
+    if (version !== 2 && version !== 3) throw new Error(`Unsupported archive version ${raw.schemaVersion ?? 'unknown'}. This page reads schema versions 2 and 3.`);
+    if (!raw.settings || typeof raw.settings !== 'object' || !raw.result || typeof raw.result !== 'object' || !raw.result.summary || typeof raw.result.summary !== 'object') {
+      throw new Error('The archive is missing its settings, result, or summary.');
+    }
+    const incoming = raw.settings;
+    const numeric = (value, fallback) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+    raw.settings = {
+      agentCount: clamp(Math.round(numeric(incoming.agentCount, DEFAULT_SETTINGS.agentCount)), 6, 200),
+      worldWidth: numeric(incoming.worldWidth, DEFAULT_SETTINGS.worldWidth),
+      worldHeight: numeric(incoming.worldHeight, DEFAULT_SETTINGS.worldHeight),
+      duration: numeric(incoming.duration, DEFAULT_SETTINGS.duration),
+      interventionTime: numeric(incoming.interventionTime, DEFAULT_SETTINGS.interventionTime),
+      personIndex: Math.max(0, Math.round(numeric(incoming.personIndex, 0))),
+      angleDegrees: numeric(incoming.angleDegrees, DEFAULT_SETTINGS.angleDegrees),
+      proximityRadius: numeric(incoming.proximityRadius, DEFAULT_SETTINGS.proximityRadius),
+      seed: Math.round(numeric(incoming.seed, DEFAULT_SETTINGS.seed)),
+      batchCount: clamp(Math.round(numeric(incoming.batchCount, 1)), 1, 20),
+      recordFrames: incoming.recordFrames !== false
+    };
+    const settings = raw.settings;
+    const summary = raw.result.summary;
+    if (!summary.world || typeof summary.world !== 'object') summary.world = {};
+    summary.world.width = numeric(summary.world.width, settings.worldWidth);
+    summary.world.height = numeric(summary.world.height, settings.worldHeight);
+    summary.world.radius = numeric(summary.world.radius, 12);
+    summary.world.proximityRadius = numeric(summary.world.proximityRadius, settings.proximityRadius);
+    summary.world.bodyDiameter = numeric(summary.world.bodyDiameter, summary.world.radius * 2);
+    if (!Array.isArray(raw.initialPeople)) raw.initialPeople = [];
+    const frames = raw.result.baselineFrames; const altFrames = raw.result.alteredFrames;
+    const framesAvailable = Array.isArray(frames) && frames.length > 0 && Array.isArray(altFrames) && altFrames.length === frames.length;
+    const n = raw.initialPeople.length || settings.agentCount;
+    if (framesAvailable) {
+      summary.baselineStructure = ensureStructureFromFrame(summary.baselineStructure, frames[frames.length - 1], n, summary.world.proximityRadius, summary.world.radius);
+      summary.alteredStructure = ensureStructureFromFrame(summary.alteredStructure, altFrames[altFrames.length - 1], n, summary.world.proximityRadius, summary.world.radius);
+    }
+    if (!summary.baselineStructure) summary.baselineStructure = { singles: 0, pairs: 0, groups: 0, largest: 0, clusters: [] };
+    if (!summary.alteredStructure) summary.alteredStructure = { singles: 0, pairs: 0, groups: 0, largest: 0, clusters: [] };
+    if (!summary.relationships) summary.relationships = {};
+    if (!summary.interventionContacts) summary.interventionContacts = {};
+    if (!summary.finalStats) summary.finalStats = {};
+    if (!summary.peakMean) summary.peakMean = {};
+    if (raw.result.actualInterventionTime === undefined) raw.result.actualInterventionTime = settings.interventionTime;
+    if (raw.result.seed === undefined) raw.result.seed = settings.seed;
+    if (!Array.isArray(raw.result.divergence)) raw.result.divergence = [];
+    if (!summary.plainLanguage || !Array.isArray(summary.plainLanguage.beats) || summary.plainLanguage.beats.length === 0) {
+      summary.plainLanguage = buildFallbackPlainLanguage(raw);
+    }
+    if (!Array.isArray(raw.batchSummaries)) raw.batchSummaries = [];
+    if (!raw.batchAggregate || typeof raw.batchAggregate !== 'object') raw.batchAggregate = { runs: 0 };
+    raw.schemaVersion = 3;
+    return raw;
+  }
+
+  /* ---------------------------------------------------------------
+     API examples and clipboard
+     --------------------------------------------------------------- */
+  function currentApiPayload(settings) {
+    return {
+      agentCount: settings.agentCount, worldWidth: settings.worldWidth, worldHeight: settings.worldHeight,
+      duration: settings.duration, interventionTime: settings.interventionTime, personIndex: settings.personIndex,
+      angleDegrees: settings.angleDegrees, proximityRadius: settings.proximityRadius, seed: settings.seed,
+      batchCount: settings.batchCount, recordFrames: true
+    };
+  }
+
+  function updateApiExamples(settings) {
+    const safe = { ...DEFAULT_SETTINGS, ...(settings || {}) };
+    const payload = currentApiPayload(safe);
+    const origin = /^https?:/.test(location.protocol) ? location.origin : 'http://127.0.0.1:8787';
+    const curl = `curl -s -X POST '${origin}/api/simulate' -H 'Content-Type: application/json' -d '${JSON.stringify(payload)}'`;
+    const el = $('curlExample'); if (el) el.textContent = curl;
+  }
+
+  async function copyText(text, successMessage) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const area = document.createElement('textarea'); area.value = text; area.setAttribute('readonly', '');
+        area.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(area); area.select();
+        const ok = document.execCommand('copy'); area.remove();
+        if (!ok) throw new Error('copy failed');
+      }
+      setStatus(successMessage);
+    } catch (_) {
+      showError('Copying automatically is blocked in this browser. Select the text in the example box and copy it manually.');
+    }
+  }
+
+  /* ---------------------------------------------------------------
+     Tabs
+     --------------------------------------------------------------- */
+  function switchTab(name, { focusTab = false } = {}) {
+    const tabs = Array.from(document.querySelectorAll('.tabbar [role="tab"]'));
+    const target = tabs.find((tab) => tab.dataset.tab === name) || tabs[0];
+    state.activeTab = target.dataset.tab;
+    for (const tab of tabs) {
+      const selected = tab === target;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      const panel = $(tab.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !selected;
+    }
+    if (focusTab) target.focus();
+    if (state.activeTab === 'simulation' && state.framesAvailable) {
+      computeCurrentStructures();
+      renderStage();
+      renderLiveClusters();
+    } else if (state.activeTab === 'people') {
+      renderPeopleTable();
+    }
+  }
+
+  /* ---------------------------------------------------------------
+     Playback and stage controls
+     --------------------------------------------------------------- */
+  function updateTransportEnabled(enabled) {
+    document.querySelectorAll('[data-transport]').forEach((el) => { el.disabled = !enabled; });
+    if (enabled) {
+      const range = $('timelineRange');
+      range.max = String(Math.max(0, state.frameCount - 1));
+      range.value = String(state.frameIndex);
+    }
+  }
+
+  function restartPlaybackAnchor() {
+    state.playbackAnchorFrame = state.frameIndex;
+    state.playbackAnchorTime = performance.now();
+  }
+
+  function startPlayback() {
+    if (!state.framesAvailable || state.isPlaying) return;
+    if (state.frameIndex >= state.frameCount - 1) {
+      state.frameIndex = 0;
+      computeCurrentStructures();
+      renderStage();
+      updateStageReadouts();
+    }
+    state.isPlaying = true;
+    restartPlaybackAnchor();
+    updateStageReadouts();
+    setStatus('Timeline playing.');
+    state.playbackTimer = setInterval(() => {
+      const elapsed = (performance.now() - state.playbackAnchorTime) / 1000;
+      const advance = Math.floor((elapsed * state.playbackSpeed) / SAMPLE_INTERVAL);
+      let next = state.playbackAnchorFrame + advance;
+      if (next >= state.frameCount - 1) {
+        state.frameIndex = state.frameCount - 1;
+        renderAll();
+        pausePlayback({ silent: false, reachedEnd: true });
+        return;
+      }
+      if (next !== state.frameIndex) {
+        state.frameIndex = next;
+        renderAll();
+      }
+    }, 33);
+  }
+
+  function pausePlayback({ silent = false, reachedEnd = false } = {}) {
+    if (state.playbackTimer) { clearInterval(state.playbackTimer); state.playbackTimer = null; }
+    const wasPlaying = state.isPlaying;
+    state.isPlaying = false;
+    if (state.framesAvailable) updateStageReadouts();
+    else {
+      const playButton = $('playButton');
+      playButton.querySelector('.icon-play').hidden = false;
+      playButton.querySelector('.icon-pause').hidden = true;
+      $('playLabel').textContent = 'Play';
+      playButton.setAttribute('aria-label', 'Play timeline');
+    }
+    if (!silent) {
+      if (reachedEnd) setStatus('Reached the final frame.');
+      else if (wasPlaying) setStatus(`Paused at ${fmtTime(currentFrame('baseline')?.time)} seconds.`);
+    }
+  }
+
+  function togglePlayback() {
+    if (state.isPlaying) pausePlayback(); else startPlayback();
+  }
+
+  function setFrame(index, announce) {
+    if (!state.framesAvailable) return;
+    pausePlayback({ silent: true });
+    state.frameIndex = clamp(Math.round(index), 0, state.frameCount - 1);
+    renderAll();
+    if (announce) setStatus(`Showing ${fmtTime(currentFrame('baseline')?.time)} seconds, frame ${state.frameIndex + 1} of ${state.frameCount}.`);
+  }
+
+  function jumpTo(kind) {
+    if (!state.framesAvailable) return;
+    if (kind === 'start') { setFrame(0, true); return; }
+    if (kind === 'end') { setFrame(state.frameCount - 1, true); return; }
+    if (kind === 'nudge') {
+      const target = Number(state.result.actualInterventionTime ?? state.settings.interventionTime) || 0;
+      setFrame(Math.round(target / SAMPLE_INTERVAL), true);
+    }
+  }
+
+  function stepFrames(delta) {
+    if (!state.framesAvailable) return;
+    setFrame(state.frameIndex + Number(delta), true);
+  }
+
+  /* ---------------------------------------------------------------
+     Event binding and startup
+     --------------------------------------------------------------- */
+  function bindEvents() {
+    $('topRunButton').addEventListener('click', () => {
+      const problem = validateClientSettings(readFormSettings());
+      if (problem) { showError(problem.message, problem.field); focusField(problem.field); return; }
+      runFromSettings(readFormSettings());
+    });
+    $('setupForm').addEventListener('submit', (event) => { event.preventDefault(); runFromForm(); });
+    $('resetButton').addEventListener('click', () => {
+      hideError(); setFormSettings(DEFAULT_SETTINGS); setStatus('Settings reset to the defaults. Press Run experiment to apply them.');
+    });
+    $('newSeedButton').addEventListener('click', () => {
+      const seed = Math.floor(10000000 + Math.random() * 2147000000);
+      $('seed').value = String(seed); updateApiExamples(readFormSettings());
+    });
+    $('presetGrid').addEventListener('click', (event) => {
+      const button = event.target.closest('.preset-btn');
+      if (!button) return;
+      const preset = state.presets.find((p) => String(p.size) === button.dataset.size);
+      if (preset) applyPreset(preset);
+    });
+    document.querySelectorAll('.chip[data-angle]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        $('angleDegrees').value = chip.dataset.angle;
+        updateApiExamples(readFormSettings());
+      });
+    });
+    const form = $('setupForm');
+    form.addEventListener('input', (event) => {
+      const id = event.target.id;
+      if (id === 'agentCount') syncPersonOptions();
+      if (['worldWidth', 'worldHeight', 'agentCount', 'duration'].includes(id)) updateFormHints();
+      if (['worldWidth', 'worldHeight'].includes(id)) syncPresetState();
+      if (event.target.getAttribute('aria-invalid') === 'true') event.target.removeAttribute('aria-invalid');
+      updateApiExamples(readFormSettings());
+    });
+    form.addEventListener('change', () => updateApiExamples(readFormSettings()));
+
+    $('dismissError').addEventListener('click', hideError);
+    $('exportButton').addEventListener('click', () => {
+      if (!state.archive) { showError('There is nothing to export yet. Run an experiment or import an archive first.'); return; }
+      const out = { ...state.archive, exportedAt: new Date().toISOString() };
+      downloadArchive(out, `${fileBase(out, 'full')}.json`);
+      setStatus('Results exported. The JSON includes settings, timeline frames, automatic clusters, plain-language analysis, LLM guidance, and a data dictionary.');
+    });
+    $('importButton').addEventListener('click', pickArchiveFile);
+    $('importFile').addEventListener('change', (event) => importArchiveFile(event.target.files && event.target.files[0]));
+
+    $('copyCurlButton').addEventListener('click', () => copyText($('curlExample').textContent, 'curl command copied.'));
+    $('downloadSummaryButton').addEventListener('click', () => {
+      const settings = readFormSettings();
+      const problem = validateClientSettings(settings);
+      if (problem) { showError(problem.message, problem.field); focusField(problem.field); return; }
+      runFromSettings(settings, { summaryOnly: true });
+    });
+
+    document.querySelectorAll('.tabbar [role="tab"]').forEach((tab, index, tabs) => {
+      tab.addEventListener('click', () => switchTab(tab.dataset.tab, { focusTab: false }));
+      tab.addEventListener('keydown', (event) => {
+        let next = null;
+        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        if (next !== null) { event.preventDefault(); switchTab(tabs[next].dataset.tab, { focusTab: true }); }
+      });
+    });
+    document.querySelectorAll('[data-goto-tab]').forEach((button) => {
+      button.addEventListener('click', () => {
+        switchTab(button.dataset.gotoTab, { focusTab: true });
+        window.scrollTo({ top: $('main').offsetTop, behavior: 'smooth' });
+      });
+    });
+
+    $('playButton').addEventListener('click', togglePlayback);
+    $('timelineRange').addEventListener('input', (event) => { setFrame(Number(event.target.value), false); });
+    $('speedSelect').addEventListener('change', (event) => {
+      state.playbackSpeed = Number(event.target.value) || 1;
+      if (state.isPlaying) restartPlaybackAnchor();
+      setStatus(`Playback speed set to ${state.playbackSpeed}×.`);
+    });
+    document.querySelectorAll('[data-jump]').forEach((button) => button.addEventListener('click', () => jumpTo(button.dataset.jump)));
+    document.querySelectorAll('[data-step]').forEach((button) => button.addEventListener('click', () => stepFrames(Number(button.dataset.step))));
+    document.querySelectorAll('[data-view]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (!state.framesAvailable) return;
+        state.viewMode = button.dataset.view === 'split' ? 'split' : 'overlay';
+        $('viewOverlay').setAttribute('aria-pressed', String(state.viewMode === 'overlay'));
+        $('viewSplit').setAttribute('aria-pressed', String(state.viewMode === 'split'));
+        renderStage();
+      });
+    });
+    $('showClusters').addEventListener('change', (event) => { state.showClusters = event.target.checked; if (state.framesAvailable) renderStage(); });
+
+    $('peopleSort').addEventListener('change', renderPeopleTable);
+    $('onlyChanged').addEventListener('change', renderPeopleTable);
+
+    if ('ResizeObserver' in window) {
+      const observer = new ResizeObserver(() => scheduleRender());
+      observer.observe($('stageSurface'));
+    } else {
+      window.addEventListener('resize', scheduleRender);
+    }
+    window.addEventListener('resize', scheduleRender);
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === ' ' && (event.target === $('playButton'))) return; // native button handles Space
+      const tag = (event.target && event.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'SUMMARY') return;
+      if (event.key === 'ArrowLeft') { event.preventDefault(); stepFrames(-1); }
+      else if (event.key === 'ArrowRight') { event.preventDefault(); stepFrames(1); }
+      else if (event.key === ' ') { event.preventDefault(); togglePlayback(); }
+    });
+  }
+
+  async function init() {
+    renderPresets(FALLBACK_PRESETS);
+    setFormSettings(DEFAULT_SETTINGS);
+    bindEvents();
+    updateTransportEnabled(false);
+    showStageEmpty('Preparing the first experiment', 'The room is being set up. The first paired run usually takes well under a second.');
+    $('stageStatusText').textContent = 'Preparing the room…';
+    try {
+      const response = await fetch('/api/meta');
+      if (response.ok) {
+        const meta = await response.json();
+        state.meta = meta;
+        if (Array.isArray(meta.worldPresets) && meta.worldPresets.length) renderPresets(meta.worldPresets);
+        if (meta.defaults) {
+          const defaults = { ...DEFAULT_SETTINGS, ...meta.defaults };
+          setFormSettings(defaults);
+          await runFromSettings(defaults);
+          return;
+        }
+      }
+    } catch (_) { /* The run below will surface a clear connection error. */ }
+    await runFromSettings({ ...DEFAULT_SETTINGS });
+  }
+
+  init();
+})();
+
+  </script>
+</body>
+</html>
